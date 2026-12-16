@@ -1,0 +1,19 @@
+# AtlasInk Jade — Cloudflare R2 上传配置示例模板
+# 使用方式：复制本文件并重命名为 r2_upload_config_do_not_upload_to_GitHub.txt（已被 .gitignore 忽略），
+# 填入你自己的 Cloudflare R2 信息后即可运行 node scripts/upload_r2_packs.mjs。
+# 注意：真实密钥文件仅保留在本机，切勿上传到 GitHub！
+
+# 1. R2 的 S3 终结点地址（例如：https://<你的账户ID>.r2.cloudflarestorage.com）
+R2_ENDPOINT=
+
+# 2. R2 访问密钥 ID（Access Key ID）
+R2_ACCESS_KEY_ID=
+
+# 3. R2 机密访问密钥（Secret Access Key）
+R2_SECRET_ACCESS_KEY=
+
+# 4. 存储桶名称
+R2_BUCKET=atlasink-jade-packs
+
+# 5. 存储桶公开访问域名（例如：https://pub-xxxxxxxxxxxxxxxx.r2.dev 或自定义域名）
+R2_PUBLIC_URL=

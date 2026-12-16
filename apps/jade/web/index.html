@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AtlasInk Jade v0.2.1</title>
+  <link rel="stylesheet" href="css/style.css?v=23" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ==================== 0. 全屏沉浸 WebGL2 地图世界层 ==================== -->
+    <main class="stage" id="stage">
+      <canvas id="glCanvas"></canvas>
+      <canvas id="overlayCanvas"></canvas>
+      <!-- 墨滴/柔光换肤转场层 -->
+      <div class="theme-ripple" id="themeRipple" aria-hidden="true"></div>
+      <!-- 地图边界橡皮筋弹性张力微光（仅越界拖拽/回弹瞬间显现） -->
+      <div class="edge-tension edge-tension-top" id="edgeTensionTop" aria-hidden="true"></div>
+      <div class="edge-tension edge-tension-bottom" id="edgeTensionBottom" aria-hidden="true"></div>
+      <div class="edge-tension edge-tension-left" id="edgeTensionLeft" aria-hidden="true"></div>
+      <div class="edge-tension edge-tension-right" id="edgeTensionRight" aria-hidden="true"></div>
+    </main>
+
+    <!-- 纯屏模式极简回归提示（仅在 zen-mode 下可见） -->
+    <button id="btnExitZen" class="zen-exit-pill glass-pill" title="退出纯屏演示模式 (Tab / Esc)">
+      <span>退出纯屏</span>
+      <kbd>Tab</kbd>
+    </button>
+
+    <!-- ==================== 1. 顶部合并命令栏（支持悬浮胶囊 ⇄ 满宽吸顶一体栏） ==================== -->
+    <header class="top-dock ui-chrome" id="topDock" aria-label="主工具栏">
+      <!-- 左侧：品牌微标 + 底图包 + 合并后的历史年代切换 -->
+      <div class="glass-pill top-group top-group-left">
+        <div class="brand-mark" title="AtlasInk Jade v0.2.1">
+          <span class="brand-dot"></span>
+          <span class="brand-cn">AtlasInk</span>
+          <span class="brand-sub">JADE</span>
+        </div>
+        <div class="v-sep"></div>
+        <div class="select-wrap pack-wrap" title="切换历史底图包">
+          <select id="packSelect" class="ghost-select"></select>
+          <svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M4.5 6.5L8 10l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="v-sep era-sep"></div>
+        <div class="era-inline-dock" id="topEraDock" aria-label="历史年代切换">
+          <select id="presetSelect" style="display:none;"></select>
+          <div class="era-segments" id="eraSegments">
+            <div class="era-slider" id="eraSlider"></div>
+          </div>
+          <div class="select-wrap era-compact-wrap" title="切换历史年代">
+            <select id="eraCompactSelect" class="ghost-select era-compact-sel"></select>
+            <svg class="chev" viewBox="0 0 16 16" fill="none"><path d="M4.5 6.5L8 10l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <button id="btnPreset1911" class="icon-btn era-reset-btn" data-tip="重置回当前年代基准（受防丢保护）" aria-label="重置年代">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.5 6.5V10H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 中间：撤销重做居中 + 灵动搜索胶囊 + 纯自然底图开关 -->
+      <div class="glass-pill top-group top-group-center">
+        <button id="btnUndo" class="icon-btn" data-tip="撤销" data-kbd="Ctrl+Z" aria-label="撤销">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M7.5 6L4 9.5L7.5 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 9.5H12.5C14.7 9.5 16.5 11.1 16.5 13.2C16.5 15.1 15 16.5 13 16.5H9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnRedo" class="icon-btn" data-tip="重做" data-kbd="Ctrl+Y" aria-label="重做">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M12.5 6L16 9.5L12.5 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 9.5H7.5C5.3 9.5 3.5 11.1 3.5 13.2C3.5 15.1 5 16.5 7 16.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnResetCam" class="icon-btn" data-tip="重置视角居中" data-kbd="R" aria-label="重置视角">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M10 3v2.5M10 14.5V17M3 10h2.5M14.5 10H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <div class="v-sep"></div>
+        <button id="btnCommandSearch" class="cmd-trigger" title="打开全局快速搜索与命令窗 (Ctrl+K)">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="cmd-text">搜索政区 / 势力…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <div class="v-sep"></div>
+        <button id="btnBlankMap" class="pill-toggle" title="隐藏政区、国界、国名与城池，欣赏纯净自然地理底图 (N)">
+          <span class="status-led"></span>
+          <span class="blank-text">纯自然底图</span>
+        </button>
+      </div>
+
+      <!-- 右侧：保存状态灯 + 工程菜单 + 导出菜单 + 布局模式与独立贴边开关 -->
+      <div class="glass-pill top-group top-group-right">
+        <button id="btnSaveIndicator" class="save-led-btn" title="自动保存状态（点击管理工程与保护快照）">
+          <span class="save-led ok" id="saveLedDot"></span>
+          <span id="saveLedText">已保存</span>
+        </button>
+
+        <div class="popover-anchor">
+          <button id="btnProjMenu" class="ghost-btn" title="工程保存、导入与帮助">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h3.2l1.6 1.8H15a1.5 1.5 0 0 1 1.5 1.5v6.2A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5v-8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span>工程</span>
+          </button>
+          <div class="glass-popover" id="projPopover">
+            <button id="btnSaveProj" class="pop-item">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M5 3.5h8.2L16.5 6.8V15a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V5A1.5 1.5 0 0 1 5 3.5z" stroke="currentColor" stroke-width="1.4"/><path d="M7 3.5v4h5v-4M6.5 16.5v-5h7v5" stroke="currentColor" stroke-width="1.4"/></svg>
+              <div class="pop-text"><span>导出工程文件</span><small>保存为 .hmap.json（含政区内容与引用风格）</small></div>
+            </button>
+            <button id="btnLoadProj" class="pop-item">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 13V4.5M6.5 8L10 4.5L13.5 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13.5v1.5A1.5 1.5 0 0 0 5.5 16.5h9A1.5 1.5 0 0 0 16 15v-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <div class="pop-text"><span>导入工程文件</span><small>支持拖拽 .hmap.json 至画布（受防丢保护）</small></div>
+            </button>
+            <button id="btnQuickSnapshot" class="pop-item">
+              <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M10 6.5V10l2.6 1.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <div class="pop-text"><span>立即创建保护快照</span><small>独立备份当前进度，随时可回退恢复</small></div>
+            </button>
+            <div class="h-sep" style="width:100%;margin:4px 0;"></div>
+            <button id="btnMenuHelp" class="pop-item">
+              <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.4"/><path d="M8.3 7.8a1.8 1.8 0 0 1 3.5.5c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="13.8" r=".8" fill="currentColor"/></svg>
+              <div class="pop-text"><span>快捷键与使用帮助</span><small>查看全部键盘操作与调参手势 (?)</small></div>
+            </button>
+            <input id="fileLoadProj" type="file" accept=".json,.hmap.json" style="display:none" />
+          </div>
+        </div>
+
+        <div class="popover-anchor">
+          <button id="btnExportMenu" class="accent-btn" title="导出高清成品（默认轻量 JPG，透明海洋自动透明 PNG）">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.5V12M6.5 8.5L10 12L13.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13.5V15a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 15v-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span>导出</span>
+          </button>
+          <div class="glass-popover align-right export-pop" id="exportPopover">
+            <div class="pop-export-settings">
+              <div class="pop-set-row">
+                <span>格式</span>
+                <select id="quickExportFormat" class="well-select compact-sel">
+                  <option value="jpeg" selected>JPG 轻量高质 (默认)</option>
+                  <option value="png">无损 PNG</option>
+                </select>
+              </div>
+              <div class="pop-set-row" id="quickExportQualityRow">
+                <span>JPG 画质</span>
+                <div class="pop-qual-ctrl">
+                  <input type="range" id="quickExportQuality" min="75" max="96" step="1" value="90" />
+                  <span id="quickExportQualityVal" class="mono-mini">90%</span>
+                </div>
+              </div>
+              <div id="quickExportTransparentHint" class="pop-hint" style="display:none;">透明海洋模式 · 自动输出透明无损 PNG</div>
+            </div>
+            <div class="h-sep" style="width:100%;margin:4px 0;"></div>
+            <button id="btnExportCrop" class="pop-item accent-pop-item">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M6 3v11h11M3 6h11v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div class="pop-text"><span>图幅预设与两点框选导出</span><small>常用/自定义范围 · 自动分块拼出 40K 超清大图</small></div>
+            </button>
+            <button id="btnExportView" class="pop-item">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="3.5" y="4.5" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="2.2" stroke="currentColor" stroke-width="1.4"/></svg>
+              <div class="pop-text"><span>快速导出当前画面</span><small>按现在屏幕上看到的构图直接保存</small></div>
+            </button>
+            <button id="btnExport4K" class="pop-item">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 13l4-3.5 3.2 2.8 2.5-2.2L17 14" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              <div class="pop-text"><span>导出 6K 全球全图</span><small>分块满清渲染整幅世界地图</small></div>
+            </button>
+            <button id="btnExport8K" class="pop-item">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 3l1.8 4.2L16 9l-4.2 1.8L10 15l-1.8-4.2L4 9l4.2-1.8L10 3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+              <div class="pop-text"><span>导出 12K 超清全球全图</span><small>自动分块无缝拼接，高清展开更多支流与城池</small></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="v-sep"></div>
+        <button id="btnDockTop" class="icon-btn dock-pin-btn" data-tip="单独切换顶栏吸顶 / 悬浮胶囊" aria-label="顶栏吸顶切换">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3.5" y="4" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 8h13" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 6h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnLayoutMode" class="icon-btn" data-tip="一键切换：全悬浮胶囊 ⇄ 贴边侧栏工作台" aria-label="切换布局模式">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="3.5" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 7.5h14M7.2 7.5v9M13.2 7.5v9" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
+        <button id="btnZenToggle" class="icon-btn" data-tip="极净纯屏演示" data-kbd="Tab" aria-label="纯屏演示">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M3.5 7.5V4.5a1 1 0 0 1 1-1h3M12.5 3.5h3a1 1 0 0 1 1 1v3M16.5 12.5v3a1 1 0 0 1-1 1h-3M7.5 16.5h-3a1 1 0 0 1-1-1v-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnToggleInspector" class="icon-btn active" data-tip="展开/收起右侧面板" data-kbd="]" aria-label="切换检查器">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M12.5 4v12" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 2. 顶部灵动胶囊提示条 ==================== -->
+    <div class="toast-pill" id="toastPill" role="status" aria-live="polite">
+      <span class="toast-dot" id="toastDot"></span>
+      <span id="toastText">就绪</span>
+    </div>
+
+    <!-- ==================== 3. 左侧磁吸工具灵动岛 ==================== -->
+    <aside class="left-island glass-panel ui-chrome" id="leftIsland" aria-label="绘图工具条">
+      <button id="btnActiveFactionSwatch" class="faction-orb-btn" data-tip="当前涂色势力（点击管理）">
+        <span class="faction-orb" id="activeFactionOrb"></span>
+      </button>
+
+      <div class="h-sep"></div>
+
+      <div class="tool-group" id="brushScopeGroup">
+        <button class="tool-btn active" data-scope="pref" data-tip="按府 / 直隶厅州涂色" data-kbd="1">
+          <span class="tool-glyph">府</span>
+        </button>
+        <button class="tool-btn" data-scope="cnty" data-tip="按单县精涂" data-kbd="2 / Alt">
+          <span class="tool-glyph">县</span>
+        </button>
+        <button class="tool-btn" data-scope="prov" data-tip="按整省大面积涂色" data-kbd="3 / Shift">
+          <span class="tool-glyph">省</span>
+        </button>
+        <button class="tool-btn" data-scope="country" data-tip="整国一键换色或并入" data-kbd="4">
+          <span class="tool-glyph">国</span>
+        </button>
+      </div>
+
+      <div class="h-sep"></div>
+
+      <div class="tool-group" id="paintModeGroup">
+        <button class="tool-btn active" data-mode="owner" data-tip="主权归属涂色" data-kbd="Q">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 14.8l1.2-3.8 7.5-7.5a1.5 1.5 0 0 1 2.1 0l1.2 1.2a1.5 1.5 0 0 1 0 2.1L9 14.3l-4.5.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="tool-btn" data-mode="occ" data-tip="军事占领斜纹" data-kbd="W">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 11.5L11.5 4.5M8.5 15.5L15.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <button id="btnEraser" class="tool-btn" data-tip="橡皮擦 · 擦除为无归属空白" data-kbd="E">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M6.5 16h9M4.2 12.2l6.6-6.6a1.6 1.6 0 0 1 2.3 0l2.7 2.7a1.6 1.6 0 0 1 0 2.3L10.4 16H6.8l-2.6-2.6a.9.9 0 0 1 0-1.2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btnClearOcc" class="tool-btn" data-tip="清除全图所有占领斜纹（可撤销）">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="h-sep"></div>
+
+      <div class="popover-anchor side-anchor" id="bookmarkAnchor">
+        <button id="btnBookmarkMenu" class="tool-btn" data-tip="快捷视角书签" data-kbd="B">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.4"/><ellipse cx="10" cy="10" rx="3.2" ry="6.8" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 10h13" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <div class="glass-popover side-popover" id="bookmarkPopover">
+          <div class="pop-header">快捷视角跳转</div>
+          <div class="bookmark-grid" id="bookmarkButtons"></div>
+        </div>
+      </div>
+
+      <button id="btnShortcuts" class="tool-btn" data-tip="快捷键与帮助指南" data-kbd="?">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.4"/><path d="M8.3 7.8a1.8 1.8 0 0 1 3.5.5c0 1.2-1.8 1.4-1.8 2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="10" cy="13.8" r=".8" fill="currentColor"/></svg>
+      </button>
+
+      <div class="left-dock-spacer"></div>
+      <div class="h-sep"></div>
+      <button id="btnDockLeft" class="tool-btn dock-pin-btn" data-tip="单独贴左变成侧栏 / 浮回胶囊" aria-label="左工具条贴边切换">
+        <svg viewBox="0 0 20 20" fill="none"><rect x="3.5" y="4" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M7.8 4v12" stroke="currentColor" stroke-width="1.5"/><path d="M5.6 7v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </aside>
+
+    <!-- ==================== 4. 右侧玻璃检查器抽屉（势力 | 底图定制 | 工程，支持独立贴右变侧栏） ==================== -->
+    <aside class="inspector-drawer glass-panel ui-chrome" id="inspectorDrawer" aria-label="属性检查器">
+      <div class="inspector-head-bar">
+        <div class="inspector-tabs" id="inspectorTabs" role="tablist">
+          <div class="tab-slider" id="tabSlider"></div>
+          <button class="tab-btn active" data-tab="factions" role="tab" aria-selected="true">势力</button>
+          <button class="tab-btn" data-tab="style" role="tab" aria-selected="false">底图定制</button>
+          <button class="tab-btn" data-tab="project" role="tab" aria-selected="false">工程</button>
+        </div>
+        <button id="btnDockRight" class="inspector-pin-btn dock-pin-btn" title="单独贴右变成满高侧栏 / 浮回胶囊" aria-label="右侧面板贴边切换">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3.5" y="4" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M12.2 4v12" stroke="currentColor" stroke-width="1.5"/><path d="M14.4 7v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <!-- Tab 1 · 势力列表与政权编辑 -->
+      <section class="tab-pane active" id="pane-factions">
+        <div class="pane-head">
+          <span class="pane-label">ACTIVE FACTION · 当前势力</span>
+          <button id="btnAddCountry" class="mini-accent-btn">+ 新建势力</button>
+        </div>
+
+        <div class="active-faction-card">
+          <div class="color-well" title="点击修改势力填色（独立于底图风格）">
+            <input type="color" id="editColor" value="#c9a24b" />
+            <span class="color-well-swatch" id="editColorPreview"></span>
+          </div>
+          <input type="text" id="editName" class="well-input" placeholder="输入势力名称…" />
+        </div>
+
+        <div class="action-strip">
+          <button id="btnFocusCountry" class="subtle-btn" title="平滑飞跃至该势力中心">定位领土</button>
+          <button id="btnResetLabel" class="subtle-btn" title="复位手工拖动过的国名">复位国名</button>
+          <button id="btnDelCountry" class="subtle-btn danger-text" title="删除此势力并清空其归属地块（支持 Ctrl+Z 撤销）">删除</button>
+        </div>
+
+        <div class="pane-head" style="margin-top:14px;">
+          <span class="pane-label">FACTIONS · 势力目录</span>
+          <span class="mono-badge" id="countryCount">0</span>
+        </div>
+
+        <div class="filter-wrap">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="text" id="factionFilter" class="filter-input" placeholder="筛选势力名称…" />
+        </div>
+
+        <div class="country-list" id="countryList"></div>
+      </section>
+
+      <!-- Tab 2 · GIS 思路三层底图定制（风格 ｜ 要素 ｜ 高级） -->
+      <section class="tab-pane" id="pane-style">
+        <!-- 三档层级切换胶囊 -->
+        <div class="style-tier-bar">
+          <div class="tier-tabs" id="styleTierTabs" role="tablist">
+            <div class="tier-slider" id="tierSlider"></div>
+            <button class="tier-btn active" data-tier="preset" role="tab">风格</button>
+            <button class="tier-btn" data-tier="config" role="tab">要素</button>
+            <button class="tier-btn" data-tier="tune" role="tab">高级</button>
+          </div>
+          <div class="tier-tools">
+            <button id="btnHoldCompare" class="compare-btn" title="按住临时看原始风格效果，松手回到当前调整">按住对比</button>
+            <span class="mod-count-badge" id="styleModCount" title="当前改动过的视觉项数量">默认</span>
+            <button id="btnResetTheme" class="link-btn" title="全部视觉设置恢复为当前风格默认">重置</button>
+          </div>
+        </div>
+
+        <select id="themeSelect" style="display:none;"></select>
+
+        <!-- 第一层 · 风格（内置模板 + 我的自定义风格） -->
+        <div class="tier-pane active" id="tier-preset">
+          <div class="pane-head">
+            <span class="pane-label">内置风格模板</span>
+          </div>
+          <div class="theme-grid" id="themeCardGrid"></div>
+          <div id="themeDesc" class="theme-caption"></div>
+
+          <div class="group-divider"></div>
+
+          <div class="pane-head">
+            <span class="pane-label">我的自定义风格</span>
+            <div class="head-mini-actions">
+              <button id="btnSaveCustomStyle" class="mini-accent-btn">+ 存为风格</button>
+            </div>
+          </div>
+          <div id="customStyleList" class="custom-style-list"></div>
+          <div class="style-io-strip">
+            <button id="btnExportStyle" class="subtle-btn">导出风格文件</button>
+            <button id="btnImportStyle" class="subtle-btn">导入风格文件</button>
+            <input id="fileImportStyle" type="file" accept=".json,.hstyle.json" style="display:none" />
+          </div>
+          <div class="decouple-note">切换风格只改变画面外观，绝不会改掉你画好的国家颜色、政区归属、占领和视角。</div>
+        </div>
+
+        <!-- 第二层 · 要素（像 GIS 图层面板：开/关 + 美术样式 + 主粗细主色） -->
+        <div class="tier-pane" id="tier-config">
+          <div id="configTierRoot" class="config-tier-root"></div>
+        </div>
+
+        <!-- 第三层 · 高级（画面调色滤镜 + 与要素层同名的 5 组深度参数） -->
+        <div class="tier-pane" id="tier-tune">
+          <div id="tuneTierRoot" class="tune-tier-root"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3 · 工程（工程信息、底图元数据、自动保存状态、独立保护快照、v0.3 数据层预留） -->
+      <section class="tab-pane" id="pane-project">
+        <div class="pane-head">
+          <span class="pane-label">PROJECT · 当前工程</span>
+          <span class="mono-badge" id="projYearBadge">1911</span>
+        </div>
+
+        <div class="proj-card">
+          <div class="prop-row">
+            <span class="prop-label">工程名称</span>
+            <input type="text" id="projTitleInput" class="well-input compact-inp" placeholder="输入工程标题…" />
+          </div>
+          <div class="proj-stats-grid">
+            <div class="stat-cell"><span id="statCountries">0</span><small>势力数</small></div>
+            <div class="stat-cell"><span id="statOwners">0</span><small>已归属地块</small></div>
+            <div class="stat-cell"><span id="statOcc">0</span><small>占领地块</small></div>
+          </div>
+        </div>
+
+        <!-- 自动保存与容灾状态卡片 -->
+        <div class="pane-head" style="margin-top:12px;">
+          <span class="pane-label">AUTOSAVE · 自动保存状态</span>
+          <span id="autoSaveBadge" class="status-tag ok">正常</span>
+        </div>
+        <div class="proj-card" id="autoSaveCard">
+          <div class="meta-line" id="autoSaveDetail">等待首次编辑保存…</div>
+          <div class="action-strip-2" style="margin-top:8px;">
+            <button id="btnProjManualExport" class="subtle-btn">导出 .hmap.json</button>
+            <button id="btnCreateSnapNow" class="mini-accent-btn">+ 手动保护快照</button>
+          </div>
+        </div>
+
+        <!-- 独立保护快照库 -->
+        <div class="pane-head" style="margin-top:12px;">
+          <span class="pane-label">SNAPSHOTS · 独立保护快照</span>
+          <span class="mono-badge" id="snapshotCountBadge">0</span>
+        </div>
+        <div class="snapshot-list" id="snapshotList"></div>
+
+        <div class="group-divider"></div>
+
+        <!-- 底图与硬件能力元数据 -->
+        <div class="pane-head">
+          <span class="pane-label">BASEMAP META · 底图与设备信息</span>
+        </div>
+        <div class="proj-card meta-card" id="packMetaCard"></div>
+
+        <!-- v0.3.0 独立地理数据图层管理预留槽 -->
+        <div class="v03-placeholder">
+          <span>独立地理数据图层管理</span>
+          <small>将于 v0.3.0 接入（地形 / 水系 / 政区 / 地名独立实体解耦与自由替换）</small>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ==================== 5. 左下角 Blackmagic 精简遥测胶囊（贴边模式下仍保持左下角轻巧悬浮） ==================== -->
+    <div class="telemetry-hud glass-pill ui-chrome" id="hudHover">
+      <span class="hud-swatch" id="hudSwatch"></span>
+      <div class="hud-lines">
+        <div class="h-main" id="hudMain">移动鼠标查看政区与地形信息</div>
+        <div class="h-sub" id="hudSub">右键吸管 · Alt 拆县 · Shift 整省 · Tab 纯屏</div>
+      </div>
+      <div class="v-sep"></div>
+      <div class="hud-metrics">
+        <span class="metric-zoom" id="metricZoom">1.00×</span>
+        <span class="metric-proj" id="statusRight">40K COMILL</span>
+      </div>
+    </div>
+
+    <!-- ==================== 7. TNO 式图幅预设与两点自由框选导出覆层 ==================== -->
+    <div class="crop-overlay" id="cropExportOverlay" aria-hidden="true">
+      <!-- 透明交互层：随时允许中键拖图与滚轮缩放，两点模式左键定左上/右下角 -->
+      <div class="crop-pick-layer" id="cropPickLayer"></div>
+
+      <!-- 顶部简洁步骤提示条 -->
+      <div class="crop-step-banner glass-pill" id="cropStepBanner">
+        <span id="cropStepText">导出范围已选定 · 可拖动四边/四角微调，按住 <strong>中键</strong> 拖图、<strong>滚轮</strong> 缩放</span>
+        <button id="btnCropRepick" type="button" class="mini-accent-btn">两点重新拉框</button>
+      </div>
+
+      <!-- 绑定地图地理坐标的高亮裁切框 -->
+      <div class="crop-box" id="cropBox">
+        <div class="crop-grid-lines"></div>
+        <div class="crop-dim-badge" id="cropDimBadge">4096 × 2304 · JPG 90%</div>
+        <span class="crop-handle nw" data-handle="nw"></span>
+        <span class="crop-handle n"  data-handle="n"></span>
+        <span class="crop-handle ne" data-handle="ne"></span>
+        <span class="crop-handle e"  data-handle="e"></span>
+        <span class="crop-handle se" data-handle="se"></span>
+        <span class="crop-handle s"  data-handle="s"></span>
+        <span class="crop-handle sw" data-handle="sw"></span>
+        <span class="crop-handle w"  data-handle="w"></span>
+      </div>
+
+      <!-- 底部两行紧凑玻璃导出工具栏 -->
+      <div class="crop-toolbar glass-panel">
+        <div class="crop-warn" id="cropWarnBanner"></div>
+        <div class="crop-controls">
+          <label class="crop-field">
+            <span>图幅</span>
+            <select id="cropFramePresetSelect" class="well-select compact-sel"></select>
+          </label>
+          <button id="btnCropSaveFrame" type="button" class="subtle-btn compact-btn" title="把当前范围存成常用图幅预设">+ 存范围</button>
+          <button id="btnCropDelFrame" type="button" class="subtle-btn compact-btn danger-text" style="display:none;" title="删除当前选中的自定义图幅">删预设</button>
+          <label class="crop-field">
+            <span>比例</span>
+            <select id="cropAspectSelect" class="well-select compact-sel">
+              <option value="free" selected>自由比例</option>
+              <option value="16:9">16:9 宽屏</option>
+              <option value="4:3">4:3 经典</option>
+              <option value="3:2">3:2 摄影</option>
+              <option value="1:1">1:1 方形</option>
+              <option value="a3">A3 横幅</option>
+            </select>
+          </label>
+          <label class="crop-field">
+            <span>清晰度</span>
+            <select id="cropResSelect" class="well-select compact-sel">
+              <option value="native_40k">按 40K 原图 1:1 精度</option>
+              <option value="2048">2K 轻图 (2048)</option>
+              <option value="4096" selected>4K 高清 (4096)</option>
+              <option value="8192">8K 超清 (8192)</option>
+              <option value="12288">12K 出版大图 (12288)</option>
+              <option value="16384">16K 巨幅 (16384)</option>
+              <option value="custom">自定义像素</option>
+            </select>
+          </label>
+          <div class="crop-field crop-wh-pair">
+            <input type="number" id="cropCustomW" class="num-mini" min="64" max="45000" value="4096" />
+            <span>×</span>
+            <input type="number" id="cropCustomH" class="num-mini" min="64" max="45000" value="2304" />
+          </div>
+        </div>
+        <div class="crop-controls crop-controls-row2">
+          <label class="crop-field">
+            <span>细节</span>
+            <select id="cropDetailSelect" class="well-select compact-sel">
+              <option value="hd" selected>高清展开更多细节 (默认)</option>
+              <option value="wysiwyg">按屏幕观感等比放大</option>
+            </select>
+          </label>
+          <label class="crop-field">
+            <span>格式</span>
+            <select id="cropFormatSelect" class="well-select compact-sel">
+              <option value="jpeg" selected>JPG 轻量高质</option>
+              <option value="png">无损 PNG</option>
+            </select>
+          </label>
+          <label class="crop-field" id="cropQualityWrap">
+            <span>画质</span>
+            <input type="range" id="cropQualitySlider" min="75" max="96" step="1" value="90" style="width:68px;" />
+            <span id="cropQualityVal" class="mono-mini">90%</span>
+          </label>
+          <div class="crop-check-group" title="只影响本次导出，不会改主界面开关">
+            <label class="crop-check"><input type="checkbox" id="cropOptLabels" checked /><span>含文字</span></label>
+            <label class="crop-check"><input type="checkbox" id="cropOptCountries" checked /><span>含政区</span></label>
+            <label class="crop-check"><input type="checkbox" id="cropOptTransparent" /><span>透明海洋</span></label>
+          </div>
+          <div class="crop-btns">
+            <button id="btnCropCancel" class="subtle-btn">取消</button>
+            <button id="btnCropConfirm" class="accent-btn">开始导出</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 8. 防丢档保护确认弹窗 ==================== -->
+    <div class="modal-backdrop" id="guardModal" aria-hidden="true">
+      <div class="confirm-dialog glass-panel">
+        <div class="help-head">
+          <span id="guardModalTitle">即将覆盖当前工程进度</span>
+          <button id="btnGuardClose" class="icon-btn" aria-label="关闭">✕</button>
+        </div>
+        <p class="confirm-desc" id="guardModalDesc"></p>
+        <div class="confirm-actions">
+          <button id="btnGuardExportFirst" class="subtle-btn">先导出 .hmap.json</button>
+          <button id="btnGuardSnapAndGo" class="accent-btn">存保护快照并继续</button>
+          <button id="btnGuardDiscardGo" class="subtle-btn danger-text">放弃改动并继续</button>
+          <button id="btnGuardCancel" class="subtle-btn">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 9. 高清瓦片加载核验弹窗 ==================== -->
+    <div class="modal-backdrop" id="tileWarnModal" aria-hidden="true">
+      <div class="confirm-dialog glass-panel">
+        <div class="help-head">
+          <span>目标范围 40K 高清瓦片尚未加载完毕</span>
+          <button id="btnTileWarnClose" class="icon-btn" aria-label="关闭">✕</button>
+        </div>
+        <p class="confirm-desc" id="tileWarnDesc"></p>
+        <ul class="tile-warn-list" id="tileWarnList"></ul>
+        <div class="confirm-actions">
+          <button id="btnTileWaitMore" class="accent-btn">继续等待加载</button>
+          <button id="btnTileForceGo" class="subtle-btn danger-text">强制按当前精度导出</button>
+          <button id="btnTileCancel" class="subtle-btn">取消导出</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 10. 全局模糊缩放命令搜索窗 (Ctrl+K) ==================== -->
+    <div class="modal-backdrop" id="cmdModal" aria-hidden="true">
+      <div class="cmd-dialog glass-panel">
+        <div class="cmd-input-row">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input type="text" id="regionSearch" placeholder="输入政区 / 势力 / 地标（如：武昌、徐州府、大清、里海）…" autocomplete="off" />
+          <kbd>ESC</kbd>
+        </div>
+        <div class="cmd-results" id="searchResults"></div>
+        <div class="cmd-foot">
+          <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+          <span><kbd>Enter</kbd> 平滑飞跃定位</span>
+          <span><kbd>Esc</kbd> 关闭</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 11. 快捷键与帮助速查弹窗 (?) ==================== -->
+    <div class="modal-backdrop" id="helpModal" aria-hidden="true">
+      <div class="help-dialog glass-panel">
+        <div class="help-head">
+          <span>AtlasInk Jade — 快捷键与操作指南</span>
+          <button id="btnCloseHelp" class="icon-btn" aria-label="关闭">✕</button>
+        </div>
+        <div class="help-grid">
+          <div class="help-row"><span>全局搜索与视角定位</span><kbd>Ctrl + K</kbd></div>
+          <div class="help-row"><span>极净纯屏演示模式</span><kbd>Tab</kbd></div>
+          <div class="help-row"><span>展开 / 收起右侧面板</span><kbd>]</kbd></div>
+          <div class="help-row"><span>切换纯自然底图（防误涂）</span><kbd>N</kbd></div>
+          <div class="help-row"><span>完整撤销 / 重做（80 步）</span><span><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></span></div>
+          <div class="help-row"><span>笔刷：府 / 县 / 省 / 整国</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+          <div class="help-row"><span>临时拆单县 / 临时涂整省</span><span><kbd>Alt</kbd> / <kbd>Shift</kbd></span></div>
+          <div class="help-row"><span>主权 / 占领 / 橡皮擦</span><span><kbd>Q</kbd> / <kbd>W</kbd> / <kbd>E</kbd></span></div>
+          <div class="help-row"><span>吸取鼠标处势力颜色</span><kbd>右键点击</kbd></div>
+          <div class="help-row"><span>平滑拖动画布（带惯性）</span><span><kbd>空格+左键</kbd> / <kbd>中键</kbd></span></div>
+          <div class="help-row"><span>拖拽微调弯曲国名位置</span><kbd>Ctrl + 左键</kbd></div>
+          <div class="help-row"><span>复位单条参数 / 对比原效</span><span><kbd>双击滑块</kbd> / <kbd>按住对比</kbd></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 12. 精密测绘暗玻璃启动帷幕 (Blackmagic × Spline × Linear × TNO) ==================== -->
+    <div class="loading-mask" id="loadingMask">
+      <!-- 极淡经纬参考底纹与开场横向水平细光束 -->
+      <div class="loader-grid-bg" aria-hidden="true"></div>
+      <div class="loader-beam" aria-hidden="true"></div>
+
+      <!-- 精密测绘暗玻璃核心舱（带四角准星合拢与裁切展开） -->
+      <div class="loader-frame">
+        <span class="loader-corner lc-tl" aria-hidden="true"></span>
+        <span class="loader-corner lc-tr" aria-hidden="true"></span>
+        <span class="loader-corner lc-bl" aria-hidden="true"></span>
+        <span class="loader-corner lc-br" aria-hidden="true"></span>
+
+        <div class="loader-panel">
+          <!-- 极淡 1px 纵向扫描光带 -->
+          <div class="loader-scanline" aria-hidden="true"></div>
+
+          <!-- 顶栏：Blackmagic 纯灰阶硬件铭牌 + 投影规格等宽读数 -->
+          <div class="loader-head">
+            <div class="loader-id">
+              <span class="loader-tally" aria-hidden="true"></span>
+              <span class="loader-wordmark">ATLASINK</span>
+              <span class="loader-tag">JADE</span>
+            </div>
+            <div class="loader-spec">40K · COMPACT MILLER · v0.2.1</div>
+          </div>
+
+          <!-- 中区：极简单色测绘准星 + Stringers 丝滑滚动数字计数器 -->
+          <div class="loader-hero">
+            <div class="loader-reticle" aria-hidden="true">
+              <svg viewBox="0 0 88 88" fill="none">
+                <circle cx="44" cy="44" r="40" stroke="rgba(237,237,239,0.14)" stroke-width="1" stroke-dasharray="2 4" class="reticle-outer" />
+                <circle cx="44" cy="44" r="29" stroke="rgba(237,237,239,0.22)" stroke-width="1" />
+                <ellipse cx="44" cy="44" rx="14" ry="29" stroke="rgba(237,237,239,0.16)" stroke-width="0.9" />
+                <ellipse cx="44" cy="44" rx="29" ry="10" stroke="rgba(237,237,239,0.16)" stroke-width="0.9" />
+                <line x1="44" y1="8" x2="44" y2="80" stroke="rgba(237,237,239,0.14)" stroke-width="0.9" />
+                <line x1="8" y1="44" x2="80" y2="44" stroke="rgba(237,237,239,0.14)" stroke-width="0.9" />
+                <g class="reticle-sweep">
+                  <path d="M44 44 L44 15 A29 29 0 0 1 68 28 Z" fill="url(#reticleSweepGrad)" />
+                  <line x1="44" y1="44" x2="44" y2="12" stroke="rgba(237,237,239,0.78)" stroke-width="1.2" stroke-linecap="round" />
+                </g>
+                <circle cx="44" cy="44" r="2.2" fill="#ededef" />
+                <defs>
+                  <linearGradient id="reticleSweepGrad" x1="44" y1="15" x2="68" y2="28" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#60a5fa" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+
+            <div class="loader-readout">
+              <div class="loader-counter-row">
+                <div class="rolling-counter" id="loaderRollingCounter" aria-label="加载进度">
+                  <span class="rc-slot rc-hundreds is-zero" id="rcSlot0"><span class="rc-reel" id="rcReel0"><span>0</span><span>1</span></span></span>
+                  <span class="rc-slot" id="rcSlot1"><span class="rc-reel" id="rcReel1"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span>
+                  <span class="rc-slot" id="rcSlot2"><span class="rc-reel" id="rcReel2"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span>
+                </div>
+                <span class="loader-counter-unit">%</span>
+                <span class="loader-mode-chip" id="loaderModeChip">BOOT</span>
+              </div>
+              <div id="loadingText" class="loader-text">正在初始化 AtlasInk Jade 40K 引擎…</div>
+            </div>
+          </div>
+
+          <!-- 24 段精密电平刻度进度槽（Blackmagic × Stringers 标尺） -->
+          <div class="loader-meter-wrap">
+            <div class="loader-meter-well" id="loaderMeterWell" aria-hidden="true">
+              <div class="loader-meter-cells" id="loaderMeterCells"></div>
+              <div class="loader-meter-fill" id="loaderProgressFill" style="width: 12%;"></div>
+            </div>
+            <div class="loader-ruler" aria-hidden="true">
+              <span>00</span><span>25</span><span>50</span><span>75</span><span>100</span>
+            </div>
+          </div>
+
+          <!-- TNO × Linear 阶梯系统读数流 -->
+          <div class="loader-log" id="loaderSteps">
+            <div class="loader-row active" data-step="0">
+              <span class="lr-idx">01</span>
+              <span class="lr-name">读取底图包配置与投影参数</span>
+              <span class="lr-state">LOAD</span>
+            </div>
+            <div class="loader-row" data-step="1">
+              <span class="lr-idx">02</span>
+              <span class="lr-name">载入 40K 地形山影与海深水系</span>
+              <span class="lr-state">WAIT</span>
+            </div>
+            <div class="loader-row" data-step="2">
+              <span class="lr-idx">03</span>
+              <span class="lr-name">解码政区共享拓扑与矢量河网</span>
+              <span class="lr-state">WAIT</span>
+            </div>
+            <div class="loader-row" data-step="3">
+              <span class="lr-idx">04</span>
+              <span class="lr-name">初始化 WebGL2 渲染管线并就绪</span>
+              <span class="lr-state">WAIT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 兼容旧接口隐藏节点 -->
+  <span id="statusLeft" style="display:none;"></span>
+
+  <script src="deploy-config.js?v=2"></script>
+  <script type="module" src="js/app.js?v=50"></script>
+</body>
+</html>
