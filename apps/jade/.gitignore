@@ -1,0 +1,23 @@
+# 本机私密密钥与上传配置（严禁提交至 GitHub）
+r2_upload_config*.txt
+!r2_upload_config.example.txt
+*.credentials*.json
+.env
+.env.*
+
+# 大体积 GIS 底图数据包与商业字体（由对象存储或本地独立管理）
+web/packs/
+web/fonts/
+
+# 静态打包产物与临时导出文件
+dist_pages/
+*.zip
+exports/
+outputs/
+*.mp4
+*.log
+
+# 系统与缓存文件
+__pycache__/
+.DS_Store
+Thumbs.db
