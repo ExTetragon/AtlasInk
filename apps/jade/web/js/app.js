@@ -459,29 +459,53 @@ function setAutoSaveIndicator(state, detailMsg = '') {
   if (detail && detailMsg) detail.textContent = detailMsg;
 }
 
-function scheduleAutoSave({ markDirty = true } = {}) {
+function areWorldOwnersCompatible(owners) {
+  if (!owners || typeof owners !== 'object' || Array.isArray(owners)) return false;
+  for (const ridKey of Object.keys(owners)) {
+    if (!renderer.regionById.has(Number(ridKey))) return false;
+  }
+  return true;
+}
+
+function flushAutoSaveNow() {
+  clearTimeout(app.saveTimer);
+  app.saveTimer = null;
+  if (!app.world || !app.currentPackId) return null;
+  if (renderer.pack?.borderVersion && !app.world.borderVersion) {
+    app.world.borderVersion = renderer.pack.borderVersion;
+  }
+  const res = safeAutoSaveWorld(app.currentPackId, app.world);
+  app.lastAutoSaveInfo = res;
+  if (res.ok) {
+    setAutoSaveIndicator(
+      'ok',
+      `最近自动保存：${formatTimeStamp(res.savedAt)}（${formatBytes(res.bytes)}）`
+    );
+  } else {
+    setAutoSaveIndicator('error', res.error);
+    showToast(res.error, 'warn');
+  }
+  if (app.activeTab === 'project') renderProjectStatsOnly();
+  return res;
+}
+
+function scheduleAutoSave({ markDirty = true, immediate = false } = {}) {
   if (markDirty) {
     app.hasUnsavedEdits = true;
     app.editCounter++;
   }
+  if (immediate) {
+    flushAutoSaveNow();
+    return;
+  }
   setAutoSaveIndicator('saving', '正在将当前修改写入浏览器本地缓存…');
   clearTimeout(app.saveTimer);
-  app.saveTimer = setTimeout(() => {
-    if (!app.world || !app.currentPackId) return;
-    const res = safeAutoSaveWorld(app.currentPackId, app.world);
-    app.lastAutoSaveInfo = res;
-    if (res.ok) {
-      setAutoSaveIndicator(
-        'ok',
-        `最近自动保存：${formatTimeStamp(res.savedAt)}（${formatBytes(res.bytes)}）`
-      );
-    } else {
-      setAutoSaveIndicator('error', res.error);
-      showToast(res.error, 'warn');
-    }
-    if (app.activeTab === 'project') renderProjectStatsOnly();
-  }, 450);
+  app.saveTimer = setTimeout(() => flushAutoSaveNow(), 450);
 }
+
+window.addEventListener('beforeunload', () => {
+  if (app.saveTimer) flushAutoSaveNow();
+});
 
 function exportCurrentProjectFile() {
   if (!app.world) return false;
@@ -491,6 +515,7 @@ function exportCurrentProjectFile() {
     format: 'atlasink-jade-project-v2',
     appVersion: APP_VERSION,
     packId: app.currentPackId,
+    borderVersion: app.world.borderVersion || renderer.pack?.borderVersion || '',
     presetId: app.currentPresetId,
     title: app.world.title || '未命名历史地图工程',
     year: app.world.year || 1911,
@@ -548,15 +573,25 @@ function renderSnapshotsList() {
         showToast(`该快照属于底图包「${snap.packId}」，请先切换至对应底图包再恢复`, 'warn');
         return;
       }
+      const curBorderVer = renderer.pack?.borderVersion || '';
+      if (curBorderVer && snap.world?.borderVersion && snap.world.borderVersion !== curBorderVer) {
+        showToast(`该快照边界版本（${snap.world.borderVersion}）与当前底图（${curBorderVer}）不匹配，已阻止恢复`, 'warn');
+        return;
+      }
+      if (!areWorldOwnersCompatible(snap.world?.owners)) {
+        showToast('该快照包含当前底图不存在的政区 ID，无法恢复', 'warn');
+        return;
+      }
       await guardDestructiveAction(`恢复快照「${snap.title}」`, () => {
         app.world = JSON.parse(JSON.stringify(snap.world));
+        if (curBorderVer && !app.world.borderVersion) app.world.borderVersion = curBorderVer;
         app.undoStack.length = 0;
         app.redoStack.length = 0;
         app.hasUnsavedEdits = true;
         renderer.syncWorld(app.world);
         renderCountryList();
         renderProjectTab();
-        scheduleAutoSave({ markDirty: true });
+        scheduleAutoSave({ markDirty: true, immediate: true });
         showToast(`已恢复保护快照：${snap.title}`, 'ok');
       }, { skipGuardIfClean: false });
     });
@@ -957,7 +992,7 @@ async function switchEraPreset(presetId) {
     renderer.syncWorld(app.world);
     renderCountryList();
     renderProjectTab();
-    scheduleAutoSave({ markDirty: false });
+    scheduleAutoSave({ markDirty: false, immediate: true });
     showLoading(false);
     showToast(`已切换至 ${pr.name}`, 'ok');
   }, {
@@ -1717,10 +1752,24 @@ function bindControls() {
       alert(`导入工程失败：${err.message}`);
       return;
     }
+    if (obj.packId && app.currentPackId && obj.packId !== app.currentPackId) {
+      alert(`该工程属于底图包「${obj.packId}」，请先切换到对应底图包后再导入。`);
+      return;
+    }
+    const curBorderVer = renderer.pack?.borderVersion || '';
+    if (curBorderVer && obj.borderVersion && obj.borderVersion !== curBorderVer) {
+      alert(`导入工程失败：工程边界版本（${obj.borderVersion}）与当前底图边界版本（${curBorderVer}）不兼容，为避免政区错位已阻止导入。`);
+      return;
+    }
+    if (!areWorldOwnersCompatible(obj.owners)) {
+      alert('导入工程失败：工程中包含当前底图不存在的政区 ID，请确认底图包与版本是否匹配。');
+      return;
+    }
     await guardDestructiveAction(`导入工程「${obj.title || '外部工程'}」`, () => {
       app.world = {
-        format: 'atlasjade-ink-project-v2',
+        format: 'atlasink-jade-project-v2',
         packId: obj.packId || app.currentPackId,
+        borderVersion: obj.borderVersion || curBorderVer,
         title: obj.title || '导入的历史地图',
         year: obj.year || 1911,
         countries: obj.countries,
@@ -1735,7 +1784,7 @@ function bindControls() {
       renderer.syncWorld(app.world);
       renderCountryList();
       renderProjectTab();
-      scheduleAutoSave({ markDirty: false });
+      scheduleAutoSave({ markDirty: false, immediate: true });
       showToast(`已导入工程「${app.world.title}」（保持当前底图风格不变）`, 'ok');
     });
   };
@@ -1844,11 +1893,9 @@ async function loadSelectedPack(packEntry) {
   renderEraDock(presetsList, presetsList[0]?.id);
 
   const loadedRaw = loadAutoSavedWorld(app.currentPackId);
-  const autoSaveCompatible = Boolean(
-    loadedRaw
-    && Object.keys(loadedRaw.owners || {}).length === renderer.regions.length
-    && (!pack.borderVersion || loadedRaw.borderVersion === pack.borderVersion)
-  );
+  const ownersOk = Boolean(loadedRaw && areWorldOwnersCompatible(loadedRaw.owners));
+  const versionOk = Boolean(loadedRaw && (!pack.borderVersion || loadedRaw.borderVersion === pack.borderVersion));
+  const autoSaveCompatible = ownersOk && versionOk;
   const loaded = autoSaveCompatible ? loadedRaw : null;
   app.world = loaded || JSON.parse(JSON.stringify(preset));
   if (pack.borderVersion && !app.world.borderVersion) app.world.borderVersion = pack.borderVersion;
@@ -1862,7 +1909,17 @@ async function loadSelectedPack(packEntry) {
   renderCountryList();
   renderBookmarks(pack.bookmarks || []);
   renderProjectTab();
-  setAutoSaveIndicator('ok', loaded ? '已恢复上次自动保存的工程进度' : '已加载年代初始格局');
+  if (loaded) {
+    setAutoSaveIndicator('ok', '已恢复上次自动保存的工程进度');
+  } else if (loadedRaw) {
+    const mismatchMsg = !versionOk
+      ? '本地自动存档边界版本与当前底图不一致，已载入默认格局'
+      : '本地自动存档政区编号与当前底图不兼容，已载入默认格局';
+    setAutoSaveIndicator('error', mismatchMsg);
+    showToast(mismatchMsg, 'warn');
+  } else {
+    setAutoSaveIndicator('ok', '已加载年代初始格局');
+  }
   showLoading(false);
 
   const resTag = renderer.reliefPyramid?.ready
