@@ -1,0 +1,67 @@
+/* =========================================================================
+ * AtlasInk Portal — 设计系统核心变量（tokens.css）
+ * 严格承袭 apps/jade/web/css/style.css 的深色哑光极简桌面工作台美学，
+ * 并为双主编辑器门户引入克制的模块专属识别色（Jade 玉翠 / Ravine 峡谷金）。
+ * ========================================================================= */
+
+:root {
+  /* 基础层次（与 apps/jade 同源） */
+  --void: #0e0e10;
+  --surface: #131317;
+  --surface-elev: #18181d;
+  --glass-bg: rgba(22, 22, 26, 0.78);
+  --glass-elev: rgba(28, 28, 33, 0.88);
+  --glass-blur: blur(20px) saturate(145%);
+  --field: rgba(255, 255, 255, 0.055);
+  --field-hi: rgba(255, 255, 255, 0.095);
+  --field-active: rgba(255, 255, 255, 0.14);
+  --well: rgba(8, 8, 10, 0.62);
+
+  /* 发丝边框与顶边高光 */
+  --hairline: rgba(255, 255, 255, 0.10);
+  --hairline-soft: rgba(255, 255, 255, 0.06);
+  --hairline-strong: rgba(255, 255, 255, 0.18);
+  --hairline-top: rgba(255, 255, 255, 0.14);
+
+  /* 灰阶文字阶梯 */
+  --ink: #ededef;
+  --ink-2: rgba(237, 237, 239, 0.72);
+  --ink-3: rgba(237, 237, 239, 0.48);
+  --ink-4: rgba(237, 237, 239, 0.30);
+
+  /* 克制语义强调色 */
+  --accent: #3b82f6;
+  --accent-hi: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-ring: rgba(59, 130, 246, 0.42);
+
+  /* 双模块专属徽章色 */
+  --jade: #4cb782;
+  --jade-soft: rgba(76, 183, 130, 0.14);
+  --jade-border: rgba(76, 183, 130, 0.34);
+
+  --ravine: #d4a35a;
+  --ravine-soft: rgba(212, 163, 90, 0.14);
+  --ravine-border: rgba(212, 163, 90, 0.34);
+
+  /* 圆角与间距体系 */
+  --r-panel: 16px;
+  --r-card: 14px;
+  --r-row: 10px;
+  --r-btn: 9px;
+  --r-pill: 999px;
+
+  --container-max: 1180px;
+  --nav-h: 60px;
+  --section-gap: clamp(68px, 8.5vw, 112px);
+
+  /* 阴影与弹簧曲线 */
+  --shadow-card: 0 18px 48px rgba(0, 0, 0, 0.34), inset 0 1px 0 var(--hairline-top);
+  --shadow-btn: 0 6px 20px rgba(59, 130, 246, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 零外部 CDN 系统字体栈 */
+  --font-ui: "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "STZhongsong", "Songti SC", Georgia, serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+}

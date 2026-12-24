@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>使用指南 — AtlasInk</title>
+  <meta name="description" content="AtlasInk 制图使用指南：涵盖 Jade 快速上手、快捷键、工程保存与高清导出、底图包组成与国内合规数据源指引、常见问题与版本动态。" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/subpages.css" />
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳至正文内容</a>
+
+  <div id="siteHeaderHost"></div>
+
+  <main id="mainContent">
+    <!-- 紧凑型制图页头 -->
+    <section class="sub-hero" aria-labelledby="pageTitle">
+      <div class="container sub-hero-inner">
+        <div class="section-kicker">GUIDE / USER HANDBOOK</div>
+        <h1 class="sub-hero-title" id="pageTitle">使用指南</h1>
+        <p class="sub-hero-lead">
+          帮助地图创作者快速熟悉 Jade 的编绘流程、快捷键、工程防丢与高清导出技巧，并了解底图包构成与合法地理数据的获取渠道。
+        </p>
+        <nav class="anchor-pills" aria-label="指南章节快速跳转">
+          <a class="anchor-pill" href="#quick-start"><span class="mono">01</span><span>快速上手</span></a>
+          <a class="anchor-pill" href="#export-save"><span class="mono">02</span><span>工程与高清导出</span></a>
+          <a class="anchor-pill" href="#pack-spec"><span class="mono">03</span><span>底图包与数据源</span></a>
+          <a class="anchor-pill" href="#faq"><span class="mono">04</span><span>常见问题</span></a>
+          <a class="anchor-pill" href="#changelog"><span class="mono">05</span><span>版本动态</span></a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="sub-section">
+      <div class="container guide-layout">
+        <!-- 左侧吸顶目录栏 -->
+        <aside class="glass-panel guide-sidebar" aria-label="指南目录">
+          <div class="guide-toc-title">ON THIS PAGE</div>
+          <ul class="guide-toc-list">
+            <li><a class="guide-toc-link" href="#quick-start"><span class="guide-toc-num">01</span><span>快速上手</span></a></li>
+            <li><a class="guide-toc-link" href="#export-save"><span class="guide-toc-num">02</span><span>工程与高清导出</span></a></li>
+            <li><a class="guide-toc-link" href="#pack-spec"><span class="guide-toc-num">03</span><span>底图包与数据源</span></a></li>
+            <li><a class="guide-toc-link" href="#faq"><span class="guide-toc-num">04</span><span>常见问题 FAQ</span></a></li>
+            <li><a class="guide-toc-link" href="#changelog"><span class="guide-toc-num">05</span><span>版本动态与开源</span></a></li>
+          </ul>
+        </aside>
+
+        <!-- 右侧正文区 -->
+        <div class="guide-article">
+          <!-- ==================== 01. 快速上手 ==================== -->
+          <section class="guide-section" id="quick-start" data-guide-section aria-labelledby="secQuickStart">
+            <div>
+              <div class="section-kicker">01 / QUICK START</div>
+              <h2 class="guide-h2" id="secQuickStart">快速上手 AtlasInk Jade</h2>
+            </div>
+
+            <p class="guide-p">
+              无需下载安装客户端，点击顶部 <a href="/jade/" data-jade-link style="color:var(--accent-hi);text-decoration:underline;text-underline-offset:3px;">启动 Jade</a> 即可在浏览器中直接开始制图。推荐使用最新版桌面端 Chrome、Edge 或 Firefox，并确保浏览器已开启硬件加速（WebGL2）。
+            </p>
+
+            <h3 class="guide-h3">一、基本编绘五步流程</h3>
+            <ul class="guide-list">
+              <li><strong>选择底图与基准年代</strong>：在顶栏左上角切换可用底图包，并通过年代滑块选定历史基准；点击重置按钮可在受保护的前提下恢复当前年代初始状态。</li>
+              <li><strong>编绘政区与势力版图</strong>：在画布中直接选取政区进行涂色、归属调整或占领标注，使用左侧工具栏新建与管理势力配色，随时通过 <span class="inline-code">Ctrl+K</span> 迅速定位任意政区或势力。</li>
+              <li><strong>切换与微调地图风格</strong>：打开右侧风格抽屉，在 7 套出版级预设间一键切换，并按「风格 ｜ 要素 ｜ 高级」三层微调山影、海深、海岸水波与宣纸肌理——所有视觉调整均不会改动已画好的政区与年代内容。</li>
+              <li><strong>调整界面与纯屏审视</strong>：支持悬浮胶囊与贴边工作台混搭布局；按 <span class="inline-code">N</span> 隐藏政区欣赏纯净自然底图，按 <span class="inline-code">Tab</span> 进入纯屏模式专注检查成图构图。</li>
+              <li><strong>框选图幅并导出成品</strong>：从常用历史图幅预设中选取范围，或使用两点自由定框，选择清晰度与格式后导出高清成品图。</li>
+            </ul>
+
+            <h3 class="guide-h3">二、常用快捷键速查</h3>
+            <div class="kbd-grid">
+              <div class="kbd-row"><span>撤销 / 重做上一步操作</span><span class="kbd-key">Ctrl + Z / Y</span></div>
+              <div class="kbd-row"><span>全局快速搜索政区与势力</span><span class="kbd-key">Ctrl + K</span></div>
+              <div class="kbd-row"><span>重置地图视角居中</span><span class="kbd-key">R</span></div>
+              <div class="kbd-row"><span>切换纯净自然地理底图</span><span class="kbd-key">N</span></div>
+              <div class="kbd-row"><span>进入或退出纯屏演示模式</span><span class="kbd-key">Tab / Esc</span></div>
+              <div class="kbd-row"><span>管理工程与保护快照</span><span class="kbd-key">顶栏状态灯</span></div>
+            </div>
+          </section>
+
+          <!-- ==================== 02. 工程与高清导出 ==================== -->
+          <section class="guide-section" id="export-save" data-guide-section aria-labelledby="secExportSave">
+            <div>
+              <div class="section-kicker">02 / SAVE &amp; EXPORT</div>
+              <h2 class="guide-h2" id="secExportSave">工程保存、防丢快照与高清导出</h2>
+            </div>
+
+            <h3 class="guide-h3">一、三重防丢保护机制</h3>
+            <ul class="guide-list">
+              <li><strong>实时自动保存</strong>：每次编辑操作后自动写入浏览器本地缓存，并在顶栏右侧以绿色状态灯明示保存状态；若遇到浏览器存储空间不足，界面会立即提醒而非静默失败。</li>
+              <li><strong>独立保护快照库</strong>：在执行切换年代、清空或大幅改动前，系统会与自动存档分开保留最多 <strong>12 份</strong> 独立保护快照，点击顶栏状态灯即可随时回溯、恢复或单独导出任意历史节点。</li>
+              <li><strong>便携工程文件（<span class="inline-code">.hmap.json</span>）</strong>：通过顶栏「工程」菜单导出为轻量工程文件，完整记录政区归属、势力配色、年代、国名位置与引用风格；不含庞大底图文件，便于长期归档或分享给同好继续编辑。</li>
+            </ul>
+
+            <h3 class="guide-h3">二、高清导出与排版建议</h3>
+            <ul class="guide-list">
+              <li><strong>JPG 高清成图</strong>：适合直接用于文章配图、演示展示或社交分享，文件体积均衡。</li>
+              <li><strong>透明海洋 PNG</strong>：勾选透明海洋后，海洋区域保留 Alpha 透明通道，适合导入 Photoshop / Illustrator 自行叠配特殊海面底纹、标题图廓或出版排版。</li>
+              <li><strong>自定义图幅保存</strong>：对于需要反复对照同一区域的系列历史地图（例如不同时期的中原或江南态势），建议将定好的框选范围保存为自定义图幅，保证多期成图裁切范围严格一致。</li>
+            </ul>
+
+            <div class="callout is-jade">
+              <h4 class="callout-title">大画幅导出提示</h4>
+              <p class="callout-body">
+                导出超高分辨率大图时，浏览器会按分块逐步渲染合成，请耐心等待进度条完成，避免中途刷新或关闭标签页；进行大尺寸导出前建议先保存一份 <span class="inline-code">.hmap.json</span> 工程备份。
+              </p>
+            </div>
+          </section>
+
+          <!-- ==================== 03. 底图包与数据源 ==================== -->
+          <section class="guide-section" id="pack-spec" data-guide-section aria-labelledby="secPackSpec">
+            <div>
+              <div class="section-kicker">03 / BASEMAP PACK &amp; DATA</div>
+              <h2 class="guide-h2" id="secPackSpec">底图包组成与合规地理数据源</h2>
+            </div>
+
+            <p class="guide-p">
+              AtlasInk 将「严谨地理底图」与「历史专题编绘」通过标准底图包衔接。无论使用官方预设底图，还是未来通过 <strong>AtlasInk Ravine</strong> 自行制作并导入 Jade 的定制底图包，一份完整的底图包都由以下地理要素共同构成：
+            </p>
+
+            <div class="table-scroll">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>地理要素</th>
+                    <th>在制图中的作用</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>高程与地形山影</td>
+                    <td>决定山脉起伏、高程分层设色与冷暖光照山影质感，可选附加海底浮雕与真实海洋水深</td>
+                  </tr>
+                  <tr>
+                    <td>水体与海岸掩膜</td>
+                    <td>精准区分陆海与大型湖泊河道，支撑多层浅海陆架、陆地投海阴影与复古海岸水波纹</td>
+                  </tr>
+                  <tr>
+                    <td>政区索引与共享边界</td>
+                    <td>为每个基础政区单元提供独立点击涂色能力，并保证相邻国家或省界共边严丝合缝、无双线错位</td>
+                  </tr>
+                  <tr>
+                    <td>矢量分级河网与注记</td>
+                    <td>在高倍放大下依然保持清晰流畅的河道线条，同时提供标准城池与参考地名位置</td>
+                  </tr>
+                  <tr>
+                    <td>多级清晰度瓦片</td>
+                    <td>按当前缩放层级动态加载所需区域，在保证 40K 级精度的同时维持浏览器流畅交互</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout is-ravine">
+              <h4 class="callout-title">Ravine 定制底图包说明</h4>
+              <p class="callout-body">
+                目前 <strong>AtlasInk Ravine</strong> 正在规划研发中。上线后，你可以直接在网页工作台里导入自有或官方合法 GIS 数据，自由框选区域、设定投影并一键导出供 Jade 使用的标准底图包，无需手动处理底层格式转换。
+              </p>
+            </div>
+
+            <h3 class="guide-h3">合规国内基础地理数据获取参考</h3>
+            <p class="guide-p">
+              如计划自行收集国内基础地理数据用于个人研究与底图制作，建议优先通过以下官方免费渠道获取：
+            </p>
+            <ul class="guide-list">
+              <li><strong>全国地理信息资源目录服务系统</strong>：向公众免费提供已完成脱密处理的 1:100 万（2021 公众版，77 幅）与 1:25 万（2015 公众版，816 幅）基础矢量数据，包含政区（最高至县级）、水系、居民地等图层，统一采用 CGCS2000 坐标系。</li>
+              <li><strong>自然资源部标准地图服务系统</strong>：提供带官方审图号的各类中国与世界标准地图样张，适合作为国界、海岸线与重要岛屿画法的权威校对标尺。</li>
+              <li><strong>中国·国家地名信息库</strong>：民政部主管的官方标准地名与行政区划代码查询库，适合校对规范地名与最新县级建制名称。</li>
+            </ul>
+          </section>
+
+          <!-- ==================== 04. 常见问题 FAQ ==================== -->
+          <section class="guide-section" id="faq" data-guide-section aria-labelledby="secFaq">
+            <div>
+              <div class="section-kicker">04 / FAQ</div>
+              <h2 class="guide-h2" id="secFaq">常见问题</h2>
+            </div>
+
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>为什么平台不直接附带原始地理数据包与商业字体下载？</summary>
+                <div class="faq-answer">
+                  出于数据使用条款与版权合规要求：一方面，国内官方免费基础地理数据均要求签署「承诺不外传原始数据」条款，平台绝不提供原始官方矢量包的二次打包下载；另一方面，商业授权字库受版权保护，不随开源程序分发。未安装额外字体时，编辑器会自动回退系统衬线/宋体正常显示。
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>现在应该先使用 Jade，还是等待 Ravine 上线？</summary>
+                <div class="faq-answer">
+                  如果你希望利用现有底图开展历史版图推演、架空世界创作、风格切换与高清出图，现在即可直接使用 <strong>AtlasInk Jade</strong>；如果你需要从原始 DEM 高程、河湖和政区矢量数据出发定制特定区域、投影或分层底图，可以持续关注正在研发中的 <strong>AtlasInk Ravine</strong>。
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>使用 Jade 对电脑硬件与浏览器有什么要求？</summary>
+                <div class="faq-answer">
+                  建议使用最新版的桌面端 Chrome、Edge 或 Firefox，并在浏览器设置中开启硬件加速（WebGL2）。由于 40K 超清底图渲染与高分辨率成图导出会占用一定显存与内存，推荐在 8 GB 及以上内存的桌面设备上进行大画幅创作。
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>切换地图风格会弄乱我画好的政区颜色、年代或国名吗？</summary>
+                <div class="faq-answer">
+                  不会。Jade 在设计上将「地图内容」与「视觉风格」严格分开：国家配色、政区归属、占领状态、历史年代与国名注记全部独立保存，你可以随时在 7 套出版级风格之间自由切换或微调地形水系效果，而不会影响已编辑的版图数据。
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>使用 AtlasInk 导出的地图可以用于公开发表或出版吗？</summary>
+                <div class="faq-answer">
+                  用于个人学习、研究与小范围同好交流不受限制。但依据我国测绘与地图管理相关法规，凡涉及国界、海岸线、重要岛屿及行政区划的地图作品，在用于公开发表、网络公开发布或正式出版前，使用者须依法向自然资源主管部门提交地图审核。
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>如何获取免费合法的国内乡镇级边界矢量？</summary>
+                <div class="faq-answer">
+                  目前国内官方渠道向公众免费开放下载的合规行政区划边界矢量最高到<strong>县级</strong>，尚未公开提供免费乡镇级边界矢量。建议底图政区边界先以县级为准，乡镇层级以官方地名点位呈现。
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <!-- ==================== 05. 版本动态与开源自托管 ==================== -->
+          <section class="guide-section" id="changelog" data-guide-section aria-labelledby="secChangelog">
+            <div>
+              <div class="section-kicker">05 / RELEASES &amp; SELF-HOSTING</div>
+              <h2 class="guide-h2" id="secChangelog">版本动态与自托管说明</h2>
+            </div>
+
+            <div class="timeline">
+              <article class="glass-panel timeline-item is-live">
+                <div class="timeline-meta">
+                  <span class="badge badge-accent">平台更新</span>
+                  <span class="timeline-date">2026-12</span>
+                </div>
+                <h3 class="timeline-title">AtlasInk 官方网站与使用指南开放</h3>
+                <p class="timeline-desc">
+                  上线双引擎平台门户、7 套出版级地图风格交互预览、模块功能对照及完整制图使用指南，明确 Jade 与 Ravine 的协同路线。
+                </p>
+              </article>
+
+              <article class="glass-panel timeline-item">
+                <div class="timeline-meta">
+                  <span class="badge badge-jade">Jade v0.2.1 维护更新</span>
+                  <span class="timeline-date">2026-12-18</span>
+                </div>
+                <h3 class="timeline-title">提升工程导入与自动存档的兼容性</h3>
+                <p class="timeline-desc">
+                  优化了工程文件导入与自动恢复流程，完整保留底图边界版本标记，并支持导入仅包含部分政区归属信息的工程文件。
+                </p>
+              </article>
+
+              <article class="glass-panel timeline-item">
+                <div class="timeline-meta">
+                  <span class="badge badge-jade">Jade v0.2.1</span>
+                  <span class="timeline-date">2026-12-17</span>
+                </div>
+                <h3 class="timeline-title">AtlasInk Jade 首个公开版本上线</h3>
+                <p class="timeline-desc">
+                  支持 40K 流式底图与实时山影水系渲染、7 套内置出版级风格、三层底图定制面板、防丢保护快照以及自由框选高清导出 JPG 与透明海洋 PNG。
+                </p>
+              </article>
+            </div>
+
+            <div class="callout is-accent">
+              <h4 class="callout-title">自托管部署与开源参与</h4>
+              <p class="callout-body">
+                如果你希望在个人电脑本地运行、加载私有底图包，或将 AtlasInk 部署到自己的站点与对象存储中，全部部署脚本、配置说明与技术文档均维护在我们的开源仓库中。
+              </p>
+              <div style="margin-top:8px;">
+                <a class="btn btn-glass btn-sm" href="https://github.com/ExTetragon/AtlasInk" data-repo-link>前往 GitHub 查阅部署与开发文档 ↗</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="portal-config.js"></script>
+  <script type="module">
+    import { initPortalLayout } from './js/layout.js';
+    import { initGuidePage } from './js/guide_toc.js';
+
+    initPortalLayout('guide');
+    initGuidePage();
+  </script>
+</body>
+</html>

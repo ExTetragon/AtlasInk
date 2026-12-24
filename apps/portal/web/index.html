@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AtlasInk — 双引擎地图制作与编辑平台</title>
+  <meta name="description" content="AtlasInk 是面向地图创作者与历史地理爱好者的开源双引擎平台：以 Ravine 从真实地理数据构筑精密底图，导入 Jade 在浏览器中实时编绘与出版级渲染。" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳至正文内容</a>
+
+  <!-- 0. 共享吸顶磨砂导航栏 -->
+  <div id="siteHeaderHost"></div>
+
+  <main id="mainContent">
+    <!-- ==================== 1. Hero 首屏舞台 ==================== -->
+    <section class="hero" id="heroSection" aria-labelledby="heroTitle">
+      <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+
+      <!-- 舆图图廓刻度装饰 -->
+      <div class="hero-frame" aria-hidden="true">
+        <span class="hero-crosshair tl"></span>
+        <span class="hero-crosshair tr"></span>
+        <span class="hero-crosshair bl"></span>
+        <span class="hero-crosshair br"></span>
+        <div class="hero-ticks-top">
+          <span>75°E</span>
+          <span>90°E</span>
+          <span>105°E</span>
+          <span>120°E</span>
+          <span>135°E</span>
+        </div>
+        <div class="hero-hud">
+          <span id="heroCursorHud">CURSOR 105.00°E · 35.00°N</span>
+          <span>PROJ ALBERS · DATUM CGCS2000 · DUAL ENGINE</span>
+        </div>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-tag-jade">
+            <span class="status-dot live" aria-hidden="true"></span>
+            <span>Jade <span class="mono" data-jade-version>v0.2.1</span> 现已开放</span>
+          </span>
+          <span class="eyebrow-sep" aria-hidden="true"></span>
+          <span class="eyebrow-tag-ravine">
+            <span class="status-dot plan" aria-hidden="true"></span>
+            <span>Ravine 即将推出</span>
+          </span>
+        </div>
+
+        <h1 class="hero-title" id="heroTitle">
+          从精密地理底图，<br />到出版级专题舆图。
+        </h1>
+        <p class="hero-subtitle-en">PRECISION BASEMAPS × REAL-TIME CARTOGRAPHY</p>
+
+        <p class="hero-lead">
+          AtlasInk 将底图制作工具 <strong>Ravine</strong> 与实时地图编辑器 <strong>Jade</strong> 融为一体——先从真实地理数据构筑严谨底图，再导入浏览器实时编绘政区、切换出版级风格并导出高清成图。
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/jade/" data-jade-link>
+            <span>启动 Jade 编辑器</span>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn-glass" href="#workflow">
+            <span>了解双引擎工作流</span>
+          </a>
+        </div>
+
+        <div class="hero-metrics" aria-label="平台核心特性概览">
+          <div class="hero-metric">
+            <span class="hero-metric-val">40K 超清底图</span>
+            <span class="hero-metric-lbl">流式瓦片与实时地形山影</span>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-metric-val">7 套出版级风格</span>
+            <span class="hero-metric-lbl">内容与视觉严格分离</span>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-metric-val">1:1 像素对齐</span>
+            <span class="hero-metric-lbl">分层位图与底图包制作</span>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-metric-val">GPL-3.0 开源</span>
+            <span class="hero-metric-lbl">浏览器即开即用，无需安装</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 双主编辑器并列入口卡 ==================== -->
+    <section class="section" id="suite" aria-labelledby="suiteTitle">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">01 / CORE MODULES</div>
+          <h2 class="section-title" id="suiteTitle">两大主编辑器，各司其职、前后衔接</h2>
+          <p class="section-desc">
+            根据制图所处阶段按需使用：直接使用 Jade 编辑现有底图包，或通过 Ravine 打造专属高精度底图并导入 Jade 继续二次创作。
+          </p>
+        </div>
+
+        <div class="suite-grid">
+          <!-- 左卡：AtlasInk Jade -->
+          <article class="glass-panel module-card is-jade">
+            <div class="module-card-top">
+              <span class="badge badge-jade">JADE</span>
+              <span class="module-status">
+                <span class="status-dot live" aria-hidden="true"></span>
+                <span><span data-jade-version>v0.2.1</span> · 可直接启动</span>
+              </span>
+            </div>
+
+            <div>
+              <h3 class="module-title">AtlasInk Jade <small>地图编辑器 · 历史与架空世界</small></h3>
+              <p class="module-desc" style="margin-top:8px;">
+                基于现代浏览器图形硬件加速，流畅呈现 40K 级地形、水系与共享拓扑政区，专注势力推演、年代切换与出版级风格化出图。
+              </p>
+            </div>
+
+            <!-- 微缩 Jade 工作台示意 -->
+            <div class="mini-stage" aria-hidden="true">
+              <div class="mini-jade-bar">
+                <span>AtlasInk · JADE</span>
+                <div class="mini-jade-pills">
+                  <span class="mini-chip active">1911</span>
+                  <span class="mini-chip">风格</span>
+                  <span class="mini-chip">框选导出</span>
+                </div>
+              </div>
+              <div class="mini-jade-canvas">
+                <svg viewBox="0 0 360 40" preserveAspectRatio="none">
+                  <path d="M0 32 Q 56 12, 118 22 T 236 16 T 360 28 L 360 40 L 0 40 Z" fill="rgba(76, 183, 130, 0.22)"/>
+                  <path d="M0 32 Q 56 12, 118 22 T 236 16 T 360 28" fill="none" stroke="rgba(142, 227, 182, 0.52)" stroke-width="1.2"/>
+                  <path d="M40 36 Q 112 24, 186 28 T 330 22" fill="none" stroke="rgba(96, 165, 250, 0.48)" stroke-width="1"/>
+                </svg>
+              </div>
+            </div>
+
+            <ul class="module-points">
+              <li>40K 金字塔流式加载，实时渲染地形山影、水深色带与矢量分级河网</li>
+              <li>7 套出版级内置模板与三层视觉定制，切换风格绝不改动政区与年代内容</li>
+              <li>支持自由图幅框选与高清导出 JPG 及透明海洋 PNG，配备自动存档与保护快照</li>
+            </ul>
+
+            <div class="module-card-footer">
+              <a class="btn btn-primary btn-sm" href="/jade/" data-jade-link>
+                <span>启动 Jade 编辑器</span>
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <a class="text-link" href="modules.html#jade">查看详细特性 →</a>
+            </div>
+          </article>
+
+          <!-- 右卡：AtlasInk Ravine -->
+          <article class="glass-panel module-card is-ravine">
+            <div class="module-card-top">
+              <span class="badge badge-ravine">RAVINE</span>
+              <span class="module-status">
+                <span class="status-dot plan" aria-hidden="true"></span>
+                <span>研发规划中 · 即将推出</span>
+              </span>
+            </div>
+
+            <div>
+              <h3 class="module-title">AtlasInk Ravine <small>底图制作工具 · GIS 规整与打包</small></h3>
+              <p class="module-desc" style="margin-top:8px;">
+                面向真实高程（DEM）、河湖与政区矢量数据，提供投影变换、分幅融边消缝与分层对齐导出，并可生成直供 Jade 使用的标准底图包。
+              </p>
+            </div>
+
+            <!-- 微缩 Ravine 分层对齐示意 -->
+            <div class="mini-stage" aria-hidden="true">
+              <div class="mini-ravine-layers">
+                <div class="mini-layer-stack">
+                  <div class="mini-layer-row">
+                    <span><i class="mini-layer-swatch" style="background:#d4a35a"></i>DEM 高程与山影</span>
+                    <span class="mini-layer-spec">正片叠底</span>
+                  </div>
+                  <div class="mini-layer-row">
+                    <span><i class="mini-layer-swatch" style="background:#4e90c2"></i>分级河湖水系</span>
+                    <span class="mini-layer-spec">0.30 mm</span>
+                  </div>
+                  <div class="mini-layer-row">
+                    <span><i class="mini-layer-swatch" style="background:#4cb782"></i>县级政区 · 融边</span>
+                    <span class="mini-layer-spec">CGCS2000</span>
+                  </div>
+                </div>
+                <div class="mini-grid-meta">
+                  <div>ESRI:102025</div>
+                  <div>6000 × 4500</div>
+                  <div>300 DPI · .PGW</div>
+                </div>
+              </div>
+            </div>
+
+            <ul class="module-points">
+              <li>静态简图拉框定范围，支持 Albers 等积圆锥投影与像素/比例尺双模式切换</li>
+              <li>整图缩略图配合拉框 1:1 原大校样，超上限自动缩中心而不降清晰度</li>
+              <li>支持合成与像素级对齐分层 PNG 导出，并可直接打包生成 Jade 兼容底图包</li>
+            </ul>
+
+            <div class="module-card-footer">
+              <a class="btn btn-glass btn-sm" href="modules.html#ravine" data-ravine-cta>
+                <span data-ravine-cta-label>查看功能规划 →</span>
+              </a>
+              <a class="text-link" href="guide.html#pack-spec">了解底图包说明 →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. Ravine → Jade 三步流程 ==================== -->
+    <section class="section pipeline-section" id="workflow" aria-labelledby="workflowTitle">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">02 / WORKFLOW</div>
+          <h2 class="section-title" id="workflowTitle">从原始地理数据到成品舆图的三步流程</h2>
+          <p class="section-desc">
+            重型地理数据处理与轻快浏览器实时编绘通过标准底图包清晰分离——既可只用 Ravine 出图供手绘加工，也可直接导入 Jade 完成历史与专题制图。
+          </p>
+        </div>
+
+        <div class="pipeline-grid" id="pipelineGrid">
+          <!-- Step 1 -->
+          <article class="glass-panel pipe-card" data-pipe-step="1" tabindex="0">
+            <div class="pipe-step-head">
+              <span class="pipe-step-num">STEP 01</span>
+              <span class="badge badge-ravine">RAVINE</span>
+            </div>
+            <h3 class="pipe-title">数据规整与底图构筑</h3>
+            <p class="pipe-text">
+              将 DEM 高程、河湖水系、海岸线与政区矢量统一至 <span class="mono">CGCS2000</span> 基准，自动执行分幅融边消缝与共边对齐，拉框选定投影与清晰度。
+            </p>
+            <div class="pipe-branch-note">
+              亦可独立导出：直接输出像素级对齐的分层 PNG / JPG 与 <span class="mono">.pgw</span> 坐标文件，拖入 PS / AI 继续精绘。
+            </div>
+          </article>
+
+          <div class="pipe-arrow" data-arrow="1" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15M14 7l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <!-- Step 2 -->
+          <article class="glass-panel pipe-card" data-pipe-step="2" tabindex="0">
+            <div class="pipe-step-head">
+              <span class="pipe-step-num">STEP 02</span>
+              <span class="badge badge-accent">BASEMAP PACK</span>
+            </div>
+            <h3 class="pipe-title">封装标准底图包</h3>
+            <p class="pipe-text">
+              将制图所需的全部地理图层按统一画幅与清晰度打包为便携的 Jade 底图包，一次制作即可反复用于不同年代与专题创作：
+            </p>
+            <ul class="pipe-pack-list">
+              <li><span>高程与地形山影</span><small>起伏光照与海底浮雕</small></li>
+              <li><span>水体与海岸掩膜</span><small>浅海陆架与水波轮廓</small></li>
+              <li><span>政区与共享拓扑</span><small>无接缝国界与省市划分</small></li>
+              <li><span>分级河网与注记</span><small>高清矢量水系与城池点</small></li>
+            </ul>
+          </article>
+
+          <div class="pipe-arrow" data-arrow="2" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15M14 7l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <!-- Step 3 -->
+          <article class="glass-panel pipe-card" data-pipe-step="3" tabindex="0">
+            <div class="pipe-step-head">
+              <span class="pipe-step-num">STEP 03</span>
+              <span class="badge badge-jade">JADE</span>
+            </div>
+            <h3 class="pipe-title">实时编绘与出版级出图</h3>
+            <p class="pipe-text">
+              导入预设或自制底图包后，在浏览器画布中实时编辑势力版图、历史年代与国名注记，一键切换 7 套出版级视觉风格并自由框选导出高清成图。
+            </p>
+            <div class="pipe-tags">
+              <span class="pipe-tag">40K 实时渲染</span>
+              <span class="pipe-tag">工程保存与快照</span>
+              <span class="pipe-tag">透明海洋 PNG</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 7 套出版级风格交互预览台 ==================== -->
+    <section class="section" id="styles" aria-labelledby="stylesTitle">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">03 / VISUAL STYLES</div>
+          <h2 class="section-title" id="stylesTitle">7 套出版级内置风格，真实色板即时体验</h2>
+          <p class="section-desc">
+            内置 7 套面向不同历史与专题语境的视觉主题。点击左侧列表或按上下方向键切换，感受只换视觉风格、不改动政区内容的换肤体验。
+          </p>
+        </div>
+
+        <div class="showcase-shell">
+          <!-- 左侧 7 套风格选择器 -->
+          <div class="glass-panel style-list" id="styleList" role="listbox" aria-label="选择 Jade 地图风格预设"></div>
+
+          <!-- 右侧舆图视口与底部参数条 -->
+          <div class="glass-panel style-stage-card">
+            <div class="style-viewport">
+              <div class="style-svg-wrap" id="styleSvgWrap"></div>
+              <div class="style-img-wrap" id="styleImgWrap">
+                <img id="styleShowcaseImg" alt="" />
+              </div>
+              <div class="showcase-ripple" id="showcaseRipple" aria-hidden="true"></div>
+
+              <div class="style-viewport-hud">
+                <div class="hud-pill">
+                  <span class="status-dot live" aria-hidden="true"></span>
+                  <span id="showcaseHudTitle">现代百科 · 清爽通史</span>
+                  <span class="hud-pill-muted" id="showcaseHudTag">多层冰蓝浅海</span>
+                </div>
+                <button type="button" class="hud-pill hud-pill-muted hud-toggle-btn" id="showcaseModeBtn" disabled>
+                  实时矢量预览
+                </button>
+              </div>
+            </div>
+
+            <div class="style-caption-bar">
+              <p class="style-caption-desc" id="showcaseDesc"></p>
+              <div class="style-caption-meta">
+                <div class="style-chip-row" id="showcaseChips"></div>
+                <a class="text-link" href="/jade/" data-jade-link>在 Jade 中体验此风格 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 2 × 2 核心特性网格 ==================== -->
+    <section class="section" id="features" aria-labelledby="featuresTitle" style="padding-top: 12px;">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">04 / HIGHLIGHTS</div>
+          <h2 class="section-title" id="featuresTitle">专为严肃制图打磨的实用特性</h2>
+        </div>
+
+        <div class="bento-grid">
+          <article class="glass-panel bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 3L17 7L10 11L3 7L10 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 10.5L10 14.5L17 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14L10 18L17 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="bento-title">内容与视觉严格分离</h3>
+            <p class="bento-desc">
+              在 Jade 中任意切换风格或微调山影、水深与纸纹时，国家配色、政区归属、占领状态与年代数据始终保持独立，并配有自动防丢档保护快照。
+            </p>
+            <div class="bento-tag">STYLE &amp; CONTENT SEPARATED · SNAPSHOTS</div>
+          </article>
+
+          <article class="glass-panel bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="3.5" y="3.5" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 8.5h13M8.5 3.5v13" stroke="currentColor" stroke-width="1.5"/><circle cx="8.5" cy="8.5" r="2" fill="var(--ravine)"/></svg>
+            </div>
+            <h3 class="bento-title">像素级对齐的分层底图输出</h3>
+            <p class="bento-desc">
+              Ravine 分层导出强制锁定同一套投影、实际裁切范围与 DPI 网格，山体阴影单出灰度正片叠底层，拖入 Photoshop / Illustrator 叠合一像素不差。
+            </p>
+            <div class="bento-tag">PIXEL-ALIGNED LAYERS · .PGW SIDECAR</div>
+          </article>
+
+          <article class="glass-panel bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10h13M10 3.5c2 2 2 11 0 13M10 3.5c-2 2-2 11 0 13" stroke="currentColor" stroke-width="1.3"/></svg>
+            </div>
+            <h3 class="bento-title">浏览器即开即用，流畅驾驭超清底图</h3>
+            <p class="bento-desc">
+              无需在电脑上安装庞大的专业桌面 GIS 软件，打开现代浏览器即可按视野流式加载 40K 级地形、水系与政区，随时自由定框导出高清成图。
+            </p>
+            <div class="bento-tag">40K STREAMING · INSTANT IN BROWSER</div>
+          </article>
+
+          <article class="glass-panel bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.8L16 5.4V10c0 3.7-2.6 6.4-6 7.4-3.4-1-6-3.7-6-7.4V5.4L10 2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 10.2l1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="bento-title">开源透明，尊重数据与版权规范</h3>
+            <p class="bento-desc">
+              全部制图程序遵循 GNU GPL v3.0 协议开源；平台不内置、不二次分发受限官方原始地理数据包与商业授权字体，清晰守住数据与测绘合规底线。
+            </p>
+            <div class="bento-tag">GNU GPL-3.0 · DATA COMPLIANCE</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 底部收束引导卡 ==================== -->
+    <section class="section cta-section" aria-labelledby="ctaTitle">
+      <div class="container">
+        <div class="glass-panel cta-card">
+          <h2 class="cta-title" id="ctaTitle">现在就开始构筑你的下一幅地图</h2>
+          <p class="cta-desc">
+            直接启动浏览器端 Jade 编辑器体验实时渲染，或查阅使用指南了解操作方法、工程保护与底图包说明。
+          </p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="/jade/" data-jade-link>
+              <span>启动 AtlasInk Jade</span>
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-glass" href="guide.html">阅读使用指南</a>
+            <a class="btn btn-ghost" href="https://github.com/ExTetragon/AtlasInk" data-repo-link>GitHub 仓库 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 共享页脚 -->
+  <div id="siteFooterHost"></div>
+
+  <script src="portal-config.js"></script>
+  <script type="module">
+    import { initPortalLayout } from './js/layout.js';
+    import { initHeroCanvas } from './js/hero_canvas.js';
+    import { initStyleShowcase } from './js/style_showcase.js';
+
+    initPortalLayout('home');
+    initHeroCanvas();
+    initStyleShowcase();
+  </script>
+</body>
+</html>
