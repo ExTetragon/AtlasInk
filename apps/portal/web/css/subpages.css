@@ -1,0 +1,905 @@
+/* =========================================================================
+ * AtlasInk Portal — 子页面共享布局与组件样式（subpages.css）
+ * 适用于 modules.html / guide.html / about.html，承袭 tokens.css 与 base.css
+ * ========================================================================= */
+
+/* 锚点跳转避让吸顶导航栏 */
+[id] {
+  scroll-margin-top: calc(var(--nav-h) + 26px);
+}
+
+/* ==================== 1. 紧凑型制图页头 ==================== */
+.sub-hero {
+  position: relative;
+  padding-top: calc(var(--nav-h) + clamp(38px, 5vw, 60px));
+  padding-bottom: clamp(30px, 4vw, 46px);
+  border-bottom: 1px solid var(--hairline-soft);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 58% 72% at 18% 0%, rgba(59, 130, 246, 0.08), transparent 68%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 36px 36px,
+    var(--void);
+}
+
+.sub-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 14, 16, 0.45) 0%, transparent 28%, rgba(14, 14, 16, 0.88) 100%);
+}
+
+.sub-hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+}
+
+.sub-hero-title {
+  margin: 0;
+  font-size: clamp(1.85rem, 3.4vw, 2.65rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.024em;
+  color: var(--ink);
+}
+
+.sub-hero-lead {
+  margin: 14px 0 0;
+  font-size: 15.5px;
+  line-height: 1.74;
+  color: var(--ink-2);
+  max-width: 680px;
+}
+
+.anchor-pills {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.anchor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  background: rgba(22, 22, 26, 0.78);
+  border: 1px solid var(--hairline);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  transition:
+    background-color 0.2s var(--ease-spring),
+    border-color 0.2s var(--ease-spring),
+    color 0.2s var(--ease-spring);
+}
+
+.anchor-pill:hover {
+  color: var(--ink);
+  background: var(--field-hi);
+  border-color: var(--hairline-strong);
+}
+
+.anchor-pill .mono {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* 子页主区块间距略紧凑于首页，提升信息密度与阅读节奏 */
+.sub-section {
+  padding-block: clamp(46px, 6vw, 76px);
+  position: relative;
+}
+
+.sub-section + .sub-section {
+  border-top: 1px solid var(--hairline-soft);
+}
+
+/* ==================== 2. 模块详情页组件（modules.html） ==================== */
+.module-banner {
+  position: relative;
+  padding: 26px 28px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.module-banner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+.module-banner.is-jade::before {
+  background: linear-gradient(90deg, transparent 0%, var(--jade) 20%, rgba(76, 183, 130, 0.35) 75%, transparent 100%);
+}
+
+.module-banner.is-ravine::before {
+  background: linear-gradient(90deg, transparent 0%, var(--ravine) 20%, rgba(212, 163, 90, 0.35) 75%, transparent 100%);
+}
+
+.module-banner-main {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.module-banner-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.module-banner-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+
+.module-banner-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink-2);
+}
+
+.module-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-self: center;
+}
+
+.detail-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.detail-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.detail-card {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.22s var(--ease-spring);
+}
+
+.detail-card:hover {
+  border-color: var(--hairline-strong);
+}
+
+.detail-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.detail-card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.detail-card-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--ink-2);
+}
+
+.detail-card-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+/* 内置字体与近岸水效微条 */
+.spec-strip {
+  margin-top: 16px;
+  padding: 18px 22px;
+  display: grid;
+  gap: 12px;
+}
+
+.spec-strip-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.spec-strip-label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  min-width: 128px;
+  flex-shrink: 0;
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.spec-chip {
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--field);
+  border: 1px solid var(--hairline-soft);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* Ravine 五步制图工作流条 */
+.steps-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.step-mini-card {
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step-mini-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #ecc88e;
+}
+
+.step-mini-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.step-mini-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.66;
+  color: var(--ink-2);
+}
+
+/* ==================== 3. 发丝数据表与路线图 ==================== */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--hairline);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+  font-size: 13.5px;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 13px 16px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--hairline-soft);
+  line-height: 1.62;
+}
+
+.spec-table thead th {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.spec-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.spec-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.spec-table td:first-child {
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.spec-table td {
+  color: var(--ink-2);
+}
+
+.roadmap-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.roadmap-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.roadmap-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.roadmap-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.roadmap-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--ink-2);
+}
+
+/* ==================== 4. 使用指南两栏文档布局（guide.html） ==================== */
+.guide-layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+
+.guide-sidebar {
+  position: sticky;
+  top: calc(var(--nav-h) + 22px);
+  padding: 16px 14px;
+}
+
+.guide-toc-title {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0 10px 10px;
+  border-bottom: 1px solid var(--hairline-soft);
+  margin-bottom: 8px;
+}
+
+.guide-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.guide-toc-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+  border: 1px solid transparent;
+  transition: background-color 0.2s var(--ease-spring), color 0.2s var(--ease-spring), border-color 0.2s var(--ease-spring);
+}
+
+.guide-toc-link:hover {
+  color: var(--ink);
+  background: var(--field);
+}
+
+.guide-toc-link.is-active {
+  color: var(--ink);
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.34);
+}
+
+.guide-toc-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.guide-toc-link.is-active .guide-toc-num {
+  color: var(--accent-hi);
+}
+
+.guide-article {
+  min-width: 0;
+  display: grid;
+  gap: 54px;
+}
+
+.guide-section {
+  display: grid;
+  gap: 18px;
+}
+
+.guide-section + .guide-section {
+  padding-top: 42px;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.guide-h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+
+.guide-h3 {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.guide-p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.76;
+  color: var(--ink-2);
+}
+
+.guide-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.72;
+  color: var(--ink-2);
+}
+
+.guide-list strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.inline-code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid var(--hairline-soft);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #dce6f5;
+}
+
+/* 可复制代码块 */
+.code-block {
+  border-radius: 12px;
+  background: var(--well);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+}
+
+.code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--hairline-soft);
+}
+
+.code-block-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--field);
+  border: 1px solid var(--hairline-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  transition: background-color 0.2s var(--ease-spring), color 0.2s var(--ease-spring), border-color 0.2s var(--ease-spring);
+}
+
+.code-copy-btn:hover {
+  color: var(--ink);
+  background: var(--field-hi);
+  border-color: var(--hairline-strong);
+}
+
+.code-copy-btn.is-copied {
+  color: #8ee3b6;
+  border-color: var(--jade-border);
+  background: var(--jade-soft);
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #d6e0ee;
+}
+
+/* 快捷键速查表 */
+.kbd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kbd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid var(--hairline-soft);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.kbd-key {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--well);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* 语义提示与声明条 */
+.callout {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--hairline);
+  border-left-width: 3px;
+  display: grid;
+  gap: 6px;
+}
+
+.callout.is-ravine { border-left-color: var(--ravine); }
+.callout.is-jade   { border-left-color: var(--jade); }
+.callout.is-accent { border-left-color: var(--accent); }
+
+.callout-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.callout-body {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--ink-2);
+}
+
+/* 原生 FAQ 折叠面板 */
+.faq-list {
+  display: grid;
+  gap: 10px;
+}
+
+.faq-item {
+  border-radius: 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+  transition: border-color 0.2s var(--ease-spring);
+}
+
+.faq-item[open] {
+  border-color: var(--hairline-strong);
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 17px;
+  line-height: 1;
+  color: var(--ink-3);
+  transition: transform 0.22s var(--ease-spring), color 0.22s var(--ease-spring);
+  flex-shrink: 0;
+}
+
+.faq-item[open] summary::after {
+  transform: rotate(45deg);
+  color: var(--accent-hi);
+}
+
+.faq-answer {
+  padding: 0 18px 16px;
+  font-size: 13.5px;
+  line-height: 1.74;
+  color: var(--ink-2);
+  border-top: 1px solid var(--hairline-soft);
+  padding-top: 12px;
+}
+
+/* 更新日志时间线 */
+.timeline {
+  position: relative;
+  padding-left: 22px;
+  display: grid;
+  gap: 18px;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--hairline);
+}
+
+.timeline-item {
+  position: relative;
+  padding: 16px 18px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 22px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--void);
+  border: 2px solid var(--accent-hi);
+}
+
+.timeline-item.is-live::before {
+  border-color: var(--jade);
+  box-shadow: 0 0 8px rgba(76, 183, 130, 0.65);
+}
+
+.timeline-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.timeline-date {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.timeline-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.timeline-desc {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--ink-2);
+}
+
+/* ==================== 5. 关于与合规页专属样式（about.html） ==================== */
+.overview-card {
+  padding: 28px 30px;
+  display: grid;
+  gap: 14px;
+}
+
+.license-card {
+  padding: 26px 28px;
+  display: grid;
+  gap: 16px;
+}
+
+.license-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.license-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.compliance-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.compliance-card {
+  padding: 20px 22px;
+  border-left-width: 3px;
+  display: grid;
+  gap: 8px;
+}
+
+.compliance-card.is-ravine { border-left-color: var(--ravine); }
+.compliance-card.is-accent { border-left-color: var(--accent); }
+.compliance-card.is-jade   { border-left-color: var(--jade); }
+
+.compliance-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.compliance-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.compliance-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.compliance-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.74;
+  color: var(--ink-2);
+}
+
+/* 底部收尾跳转条 */
+.sub-end-bar {
+  padding: 24px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sub-end-text h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sub-end-text p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.sub-end-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ==================== 响应式断点 ==================== */
+@media (max-width: 1040px) {
+  .steps-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .guide-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-sidebar {
+    position: static;
+  }
+
+  .guide-toc-list {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .detail-grid-3,
+  .roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .detail-grid-2,
+  .kbd-grid,
+  .steps-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .module-banner,
+  .overview-card,
+  .license-card {
+    padding: 22px 18px;
+  }
+
+  .spec-strip-row {
+    flex-direction: column;
+    gap: 6px;
+  }
+}

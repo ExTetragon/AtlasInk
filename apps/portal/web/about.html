@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>关于与合规 — AtlasInk</title>
+  <meta name="description" content="了解 AtlasInk 的创作初衷、平台组成、GNU GPL v3.0 开源许可，以及地理数据、字体授权与测绘合规原则。" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/subpages.css" />
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">跳至正文内容</a>
+
+  <div id="siteHeaderHost"></div>
+
+  <main id="mainContent">
+    <!-- 紧凑型制图页头 -->
+    <section class="sub-hero" aria-labelledby="pageTitle">
+      <div class="container sub-hero-inner">
+        <div class="section-kicker">ABOUT &amp; COMPLIANCE</div>
+        <h1 class="sub-hero-title" id="pageTitle">关于 AtlasInk 与合规声明</h1>
+        <p class="sub-hero-lead">
+          了解 AtlasInk 的创作初衷、平台组成、开源许可，以及我们在地理数据、字体版权与测绘合规上的原则。
+        </p>
+        <nav class="anchor-pills" aria-label="页面分区导航">
+          <a class="anchor-pill" href="#overview"><span>创作初衷</span><span class="mono">#overview</span></a>
+          <a class="anchor-pill" href="#structure"><span>平台组成</span><span class="mono">#structure</span></a>
+          <a class="anchor-pill" href="#license"><span>开源协议</span><span class="mono">#license</span></a>
+          <a class="anchor-pill" href="#compliance"><span>合规声明</span><span class="mono">#compliance</span></a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ==================== 1. 创作初衷与双引擎定位 ==================== -->
+    <section class="sub-section" id="overview" aria-labelledby="overviewTitle">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">01 / OVERVIEW</div>
+          <h2 class="section-title" id="overviewTitle">让严谨底图与流畅编绘自然衔接</h2>
+        </div>
+
+        <div class="glass-panel overview-card">
+          <p class="guide-p">
+            在历史地理、专题制图与架空世界创作中，制图者长期面临两段相互割裂的工序：上游需要借助专业 GIS 工具反复处理坐标基准、分幅接边、投影变形与高程分层，才能产出严谨可靠的基础底图；下游则希望在轻快流畅的交互画布里反复推演政区势力、切换年代并精细微调视觉风格。
+          </p>
+          <p class="guide-p">
+            <strong>AtlasInk</strong> 将这两段能力整合于同一开源平台——由 <strong>Ravine</strong> 负责上游精密底图制作与打包，由 <strong>Jade</strong> 负责下游浏览器实时编绘与出版级渲染。两个主编辑器既可以独立服务各自的制图场景，又能通过标准底图包自然衔接成连贯的创作流程。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 平台组成 ==================== -->
+    <section class="sub-section" id="structure" aria-labelledby="structureTitle">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">02 / PLATFORM SUITE</div>
+          <h2 class="section-title" id="structureTitle">平台核心组成</h2>
+          <p class="section-desc">
+            围绕「造底图」与「编地图」两大核心阶段，AtlasInk 提供两个彼此独立又前后衔接的主力制图工具。
+          </p>
+        </div>
+
+        <div class="detail-grid-2">
+          <article class="glass-panel detail-card">
+            <div class="detail-card-head">
+              <span class="badge badge-jade">ATLASINK JADE</span>
+              <span class="mono" style="font-size:11px;color:var(--jade)">现已开放</span>
+            </div>
+            <h3 class="detail-card-title">实时地图编辑器</h3>
+            <p class="detail-card-text">
+              面向历史地理与架空世界创作的浏览器端编辑器，支持 40K 流式底图、实时地形山影与河网、7 套出版级风格预设、自动防丢快照以及自由框选高清导出。
+            </p>
+            <div class="detail-card-foot">REAL-TIME EDITING · 7 PUBLICATION STYLES</div>
+          </article>
+
+          <article class="glass-panel detail-card">
+            <div class="detail-card-head">
+              <span class="badge badge-ravine">ATLASINK RAVINE</span>
+              <span class="mono" style="font-size:11px;color:var(--ravine)">即将推出</span>
+            </div>
+            <h3 class="detail-card-title">精密地理底图制作工具</h3>
+            <p class="detail-card-text">
+              面向真实地理数据（DEM、河湖、海岸与政区矢量）的上游底图工作台，支持投影选框、分幅融边消缝、1:1 原大校样、像素级对齐分层输出及 Jade 标准底图包封装。
+            </p>
+            <div class="detail-card-foot">GIS BASEMAP MAKING · LAYERED &amp; PACK EXPORT</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. GNU GPL v3.0 开源协议 ==================== -->
+    <section class="sub-section" id="license" aria-labelledby="licenseTitle">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">03 / OPEN SOURCE LICENSE</div>
+          <h2 class="section-title" id="licenseTitle">开源许可与源代码获取</h2>
+        </div>
+
+        <div class="glass-panel license-card">
+          <div class="license-head">
+            <div>
+              <span class="badge badge-jade">GNU GENERAL PUBLIC LICENSE · VERSION 3</span>
+              <h3 style="margin:10px 0 0;font-size:18px;font-weight:600;color:var(--ink);">采用 GNU GPL v3.0 开源协议</h3>
+            </div>
+            <div class="license-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/ExTetragon/AtlasInk" data-repo-link>访问 GitHub 仓库 ↗</a>
+              <a class="btn btn-glass btn-sm" href="https://github.com/ExTetragon/AtlasInk/blob/main/LICENSE" data-license-link>阅读 LICENSE 原文 ↗</a>
+            </div>
+          </div>
+
+          <ul class="guide-list">
+            <li><strong>自由使用与学习</strong>：你可以自由获取、运行、研究与修改 AtlasInk 的全部开源程序代码，用于个人制图、学术研究或二次开发。</li>
+            <li><strong>相同协议延续</strong>：如基于本项目修改、整合或衍生新版本并向外部公开分发，须保留原始版权与许可声明，并继续按 GNU GPL v3.0 协议开放相应源代码。</li>
+            <li><strong>程序与数据资产分离</strong>：GPL-3.0 协议仅适用于本项目发布的程序与文档；第三方原始 GIS 地理数据与商业字体各自受其原有使用条款或版权许可约束，不包含在本项目的分发范围内。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 数据、字体与测绘合规声明 ==================== -->
+    <section class="sub-section" id="compliance" aria-labelledby="complianceTitle">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">04 / DATA &amp; LEGAL COMPLIANCE</div>
+          <h2 class="section-title" id="complianceTitle">数据、字体与测绘合规声明</h2>
+          <p class="section-desc">
+            在使用 AtlasInk 制作、导出与分享地图时，请了解并遵守以下数据、字体与测绘规范。
+          </p>
+        </div>
+
+        <div class="compliance-stack">
+          <article class="glass-panel compliance-card is-ravine">
+            <div class="compliance-head">
+              <span class="compliance-num">RULE 01</span>
+              <h3 class="compliance-title">不存放、不二次分发原始官方 GIS 数据</h3>
+            </div>
+            <p class="compliance-body">
+              严格遵守全国地理信息资源目录服务系统等官方数据源「承诺不外传原始数据」的使用约定。AtlasInk 仅提供开源制图程序，不存放、也不通过网站提供任何官方原始 <span class="inline-code">.gdb</span> / <span class="inline-code">.shp</span> 矢量包的下载或打包分发；使用者应通过官方正规渠道自行获取并在个人环境中合规使用。
+            </p>
+          </article>
+
+          <article class="glass-panel compliance-card is-accent">
+            <div class="compliance-head">
+              <span class="compliance-num">RULE 02</span>
+              <h3 class="compliance-title">不附带商业授权字体文件</h3>
+            </div>
+            <p class="compliance-body">
+              AtlasInk 门户与编辑器默认使用系统衬线与无衬线字体即可正常渲染。任何受商业版权或特定授权约束的字库文件均不随本项目分发；如需在地图中使用特定书法或出版字库，请依据合法授权自行在本地环境配置。
+            </p>
+          </article>
+
+          <article class="glass-panel compliance-card is-jade">
+            <div class="compliance-head">
+              <span class="compliance-num">RULE 03</span>
+              <h3 class="compliance-title">测绘法规与公开发布送审提示</h3>
+            </div>
+            <p class="compliance-body">
+              本平台主要面向个人地图创作、学术研究与同好内部交流。依据我国测绘与地图管理相关法律法规，若使用本平台生成的涉及国界、海岸线、重要岛屿及行政区划的地图作品，拟用于公开发表、出版发行或向社会公开发布，使用者须依法向自然资源主管部门履行地图审核与送审程序，并以自然资源部标准地图服务系统作为标准画法校对标尺。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部收尾跳转条 -->
+    <section class="sub-section" style="padding-top: 0; border-top: 0;">
+      <div class="container">
+        <div class="glass-panel sub-end-bar">
+          <div class="sub-end-text">
+            <h3>想了解具体操作或模块能力？</h3>
+            <p>查阅使用指南快速上手编绘与导出，或前往模块详情页查看 Jade 与 Ravine 完整介绍。</p>
+          </div>
+          <div class="sub-end-actions">
+            <a class="btn btn-primary btn-sm" href="guide.html">前往使用指南 →</a>
+            <a class="btn btn-glass btn-sm" href="modules.html">查看模块详情</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="portal-config.js"></script>
+  <script type="module">
+    import { initPortalLayout } from './js/layout.js';
+    initPortalLayout('about');
+  </script>
+</body>
+</html>
